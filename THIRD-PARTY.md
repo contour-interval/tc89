@@ -8,6 +8,7 @@ These parts are not covered by the MIT licence in `LICENSE` or by `LICENSE-STORI
 |---|---|---|
 | Berlin streets and buildings | the `city` part of `ber` in `src/geo.js`, `tools/maps/berlin_classes.npz`, `tools/maps/berlin_map.webp` | © OpenStreetMap contributors, [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), changed to look like 1989. If you publish a changed version of this data, it has to stay under the same licence. See <https://www.openstreetmap.org/copyright> |
 | Heights of all other fronts | `src/geo.js` | SRTM data courtesy of the U.S. Geological Survey, and EU-DEM layers produced using Copernicus data and information funded by the European Union, via Mapzen Terrain Tiles |
+| Coastlines on the menu globe | `src/land.b64` | matches the 1:50m land outline from [Natural Earth](https://www.naturalearthdata.com/), public domain |
 
 ## Crew voices
 

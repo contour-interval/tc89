@@ -60,7 +60,7 @@ The game keeps each side's wins and battles in the browser's `localStorage`, on 
 
 ## Credits
 
-Terrain: SRTM data courtesy of the U.S. Geological Survey, and EU-DEM layers produced using Copernicus data and information funded by the European Union, via Mapzen Terrain Tiles. Berlin streets and buildings: © OpenStreetMap contributors, available under the Open Database License. 3D: three.js, MIT licence.
+Terrain: SRTM data courtesy of the U.S. Geological Survey, and EU-DEM layers produced using Copernicus data and information funded by the European Union, via Mapzen Terrain Tiles. Berlin streets and buildings: © OpenStreetMap contributors, available under the Open Database License. The coastlines on the menu globe match Natural Earth's 1:50m land outline, which is in the public domain. 3D: three.js, MIT licence.
 
 Fiction, with invented people. Unofficial, and not endorsed by any army, unit or manufacturer.
 
