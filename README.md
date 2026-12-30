@@ -26,6 +26,7 @@ On a phone the first battle asks whether to turn the phone to look round or to d
 | `docs/MODELS.md` | how the vehicles are drawn and checked |
 | `src/geo.js` | the ground: heights, woods, firing points, the Berlin streets |
 | `src/sim.js` | the battle: rules, both sides' crews, the computer player. It never touches the screen |
+| `src/link.js` | shows one battle in two windows: what has changed since last time, and the channel it goes through |
 | `src/ui.js` | drawing, sound, controls, menus, stories |
 | `src/index.template.html` | the page and its styles |
 | `test/` | battle tests in Node, and seven browser tests |

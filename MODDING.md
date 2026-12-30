@@ -14,7 +14,7 @@ After each change, stop it and run it again. Before you share a mod:
     npm test           # a few minutes, all forty sides
     npm run test:browser    # needs Chrome for Playwright once: npx playwright install chromium
 
-Edit the files in `src/`, never `dist/`, which each build overwrites. `src/geo.js`, `src/sim.js` and `src/ui.js` become one script, so the same top-level name cannot be used in two of them. The build stops and tells you if that happens.
+Edit the files in `src/`, never `dist/`, which each build overwrites. `src/geo.js`, `src/sim.js`, `src/link.js` and `src/ui.js` become one script, so the same top-level name cannot be used in two of them. The build stops and tells you if that happens.
 
 To publish your own copy, fork the repository and follow "Publishing on GitHub Pages" in the README.
 
