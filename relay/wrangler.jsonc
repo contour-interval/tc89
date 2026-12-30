@@ -1,0 +1,16 @@
+// for `npx wrangler deploy` in this folder. Everything here fits in Cloudflare's free plan, and stops for the day rather than cost anything
+{
+  "name": "tc89-coop",
+  "main": "worker.js",
+  "compatibility_date": "2026-07-01",
+  "workers_dev": true,
+  "durable_objects": {"bindings": [{"name": "ROOM", "class_name": "Room"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Room"]}],
+  "vars": {
+    // pages that may use the relay, besides its own
+    "ORIGINS": "https://contour-interval.github.io http://localhost:8089",
+    // the test page at / is made from this commit
+    "SOURCE": "https://raw.githubusercontent.com/contour-interval/tc89",
+    "COMMIT": ""
+  }
+}

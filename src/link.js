@@ -26,5 +26,18 @@ function receiver(){const at=new Map(),ids=new WeakMap(),go=new Map();let last=0
   // move everything that is on its way
   glide(now){for(const[o,g]of go){let n=0;for(const f in g){const q=g[f],k=Math.min(1,(now-q.t)/1000/gap);if(k>=1){o[f]=q.b;delete g[f]}else{o[f]=TURNS.has(f)?wrap(q.a+q.d*k):q.a+q.d*k;n++}}if(!n)go.delete(o)}},
   settle(o,f){const g=go.get(o);if(g)delete g[f]}}}
-// how the two windows talk. On one computer it is a channel between tabs. Anything with the same three calls will do instead
-function tabs(room,me,hear){const c=new BroadcastChannel('tc89-'+room);c.onmessage=e=>{const m=e.data;if(m&&m.from!==me&&(!m.to||m.to===me))hear(m)};return{say(m){m.from=me;c.postMessage(m)},close(){c.close()}}}
+// how the two windows talk. Both ways have the same calls: say something, ask if the line is busy, and hang up.
+// On one computer it is a channel between tabs
+function tabs(room,me,hear){const c=new BroadcastChannel('tc89-'+room);c.onmessage=e=>{const m=e.data;if(m&&m.from!==me&&(!m.to||m.to===me))hear(m)};return{say(m){m.from=me;c.postMessage(m)},busy:()=>false,close(){c.close()}}}
+// Between two phones it is the relay (relay/worker.js). A phone loses its connection all the time, so this one keeps coming back,
+// and says so: up(true) when there is a line, up(false) when there is none
+function relay(at,room,me,hear,up){let ws=null,wait=500,again=0,gone=false,asked=0;const where=new URL('room/'+room+'?me='+me,at);where.protocol=where.protocol.replace('http','ws');
+ // what comes from outside never gets to be a tag in the page or the inside of an object
+ const read=t=>JSON.parse(t,(k,v)=>k==='__proto__'?undefined:typeof v==='string'?v.replace(/</g,'‹'):v);
+ const drop=()=>{const w=ws;ws=null;if(w){w.onopen=w.onclose=w.onmessage=w.onerror=null;try{w.close()}catch(e){}up(false)}},later=()=>{drop();clearTimeout(again);if(!gone){again=setTimeout(call,wait*(.7+Math.random()*.6));wait=Math.min(6000,wait*2)}};
+ const call=()=>{clearTimeout(again);if(gone)return;drop();const w=ws=new WebSocket(where);asked=performance.now();w.onopen=()=>{wait=500;asked=0;up(true)};w.onclose=e=>{if(e.code===4001)wait=6000;later()};
+  w.onmessage=e=>{asked=0;if(e.data==='pong')return;let m;try{m=read(e.data)}catch(x){return}if(m&&typeof m==='object')try{hear(m)}catch(x){console.error(x)}}};
+ // a line can be dead without anybody saying so
+ const ask=()=>{if(ws&&ws.readyState===1&&!asked){asked=performance.now();ws.send('ping')}},look=()=>{if(asked&&performance.now()-asked>7000){asked=0;later()}},back=()=>{if(document.hidden||gone)return;if(!ws){wait=500;return call()}ask();const q=asked;if(q&&ws.readyState===1)setTimeout(()=>{if(asked===q&&!gone){wait=500;later()}},2500)};
+ let n=0;const t=setInterval(()=>{look();if(++n%10===0)ask()},1000);addEventListener('online',back);document.addEventListener('visibilitychange',back);call();
+ return{say(m){if(ws&&ws.readyState===1){const to=m.to||'';m.from=me;ws.send(to+'\n'+JSON.stringify(m))}},busy:()=>!ws||ws.readyState!==1||ws.bufferedAmount>24000,close(){gone=true;clearInterval(t);clearTimeout(again);removeEventListener('online',back);document.removeEventListener('visibilitychange',back);const w=ws;ws=null;if(w){w.onopen=w.onclose=w.onmessage=null;w.close()}}}}

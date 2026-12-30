@@ -1227,8 +1227,10 @@ function events(){for(const e of G.events.splice(0))try{if(!hears(e,0,G.sat)&&!g
  else if(e.type==='end')finish()}catch(err){console.error(err)}}
 let BOT=null;
 // ---------- a friend in the same platoon ----------
-// This window either runs the battle (and is seat 0) or shows the one that another window runs (and is seat 1). Alone, LINK is null
-let LINK=null,DIE='take';const PALC='#a8ff9a',guest=()=>!!LINK&&LINK.guest;
+// This window either runs the battle (and is seat 0) or shows the one that another window runs (and is seat 1). Alone, LINK is null.
+// A page that names a relay can reach a friend's phone. Without one, the friend is a second window on this computer
+const RELAY=(()=>{const m=document.querySelector('meta[name=relay]');try{return m&&window.WebSocket?new URL(m.content,location.href.split('#')[0]).href:''}catch(e){return''}})();
+let LINK=null,DIE='take';const PALC='#a8ff9a',guest=()=>!!(LINK&&LINK.guest);
 // the landing craft or parachute load that your own tank is, while the platoon still carries it
 const rideOf=()=>guest()?LINK.ride:G&&G.seats&&G.seats[G.sat].ride||null;
 const mates=()=>{const L=others(G),r=rideOf();return r?L.filter(w=>w!==r):L},tanksLeft=()=>{const L=mates();return L.filter(w=>!w.dead).length+1+'/'+(L.length+1)};
@@ -1240,7 +1242,7 @@ const CMD={aim:(y,p)=>look(G,y,p),point:e=>designate(G,e),onto:e=>designate(G,e)
  halt:()=>halt(G),height:up=>{setHeight(G,up?1:0);if(!up)cancel(G);told(up?'Driver, move up':'Driver, back down')},scoot:s=>{if(jockey(G,s,false))return s;if(!jockey(G,-s,false))told('Driver: no room');return-s},back:()=>askBack(G),
  goto:(x,z)=>{if(G.move)halt(G);const q=driveTo(G,x,z);if(q)G.goal={x:q.x,z:q.z,k:q.k};else told('Driver: I cannot get in there')},move:(x,z,dash,aloud)=>{const ok=moveTo(G,x,z,dash);if(!ok&&aloud)told('Driver: cannot go there',true);return!!ok},smoke:()=>popSmoke(G),bail:()=>bail(G)};
 const told=(t,soft)=>ev(G,'say',{t,v:soft?0:1});
-function act(n,...a){if(U.ghost||!G)return false;if(!guest())return CMD[n](...a);LINK.say({k:'do',n,a:a.map(v=>v&&typeof v==='object'?{i:LINK.in.idOf(v)}:v)})}
+function act(n,...a){if(U.ghost||!G)return false;if(!guest())return CMD[n](...a);if(!LINK.in)return false;LINK.say({k:'do',n,a:a.map(v=>v&&typeof v==='object'?{i:LINK.in.idOf(v)}:v)})}
 // what reaches which of you: what is meant for the seat you look out of, and always the news of your own tank
 const hears=(e,own,view)=>e.to==null||e.to===view||e.to===own&&/^(lost|seat|say)$/.test(e.type);
 const banner=t=>{U.banner={t,at:performance.now()};U.uiNow=true};
@@ -1252,49 +1254,63 @@ function ghosts(lost){if(lost&&!G.over&&!U.ghost){U.ghost=U.down=true;closeMap()
 // ---- the window that runs the battle
 function both(dt){if(LINK&&LINK.bot&&!G.seats[1].lost)inSeat(G,1,()=>botStep(G,dt,LINK.bot));if(LINK&&LINK.seated){const v=viewOf();for(const e of G.events)if(hears(e,1,v))LINK.evs.push(e);if(LINK.evs.length>600)LINK.evs.splice(0,300)}ghosts(!!G.seats[0].lost);sit(G,U.ghost?1:0);if(U.ghost&&BOT)BOT.scan=LINK&&LINK.bot?LINK.bot.scan:null}
 const viewOf=()=>G.seats[1].lost&&!G.seats[0].lost?0:1;
-function post(now){const t=performance.now();if(!LINK||!LINK.seated||!G.seats||!now&&t-LINK.sent<55)return;LINK.sent=t;const v=viewOf(),at=G.sat,w=LINK.w,b=v?LINK.bot:U.ghost?null:BOT;w.duo=duoNow();w.ride=G.seats[v].ride||null;w.lost=!!G.seats[1].lost;w.rate=U.rate;w.scan=b&&b.scan||null;w.ev=LINK.evs;LINK.evs=[];sit(G,v);w.g=G;const m=LINK.out.diff(w);sit(G,at);LINK.say({k:'s',m})}
+// what has changed goes out up to 18 times a second, numbered. The friend says which he has, and on a slow line the rest waits and goes out as one
+const WINDOW=20;
+function post(now){const t=performance.now();if(!LINK||!LINK.seated||!G.seats||!now&&(t-LINK.sent<55||LINK.n-LINK.ack>=WINDOW||LINK.ch.busy()))return;LINK.sent=t;const v=viewOf(),at=G.sat,w=LINK.w,b=v?LINK.bot:U.ghost?null:BOT;w.duo=duoNow();w.ride=G.seats[v].ride||null;w.lost=!!G.seats[1].lost;w.rate=U.rate;w.scan=b&&b.scan||null;w.ev=LINK.evs;LINK.evs=[];sit(G,v);w.g=G;const m=LINK.out.diff(w);sit(G,at);LINK.say({k:'s',n:++LINK.n,m})}
 // why there is nothing to see for the moment
 const menuUp=()=>!$('menu').classList.contains('hide'),fighting2=()=>!!G&&!G.over&&!U.study&&!G.L.range;
 function idle(){if(!LINK||!LINK.peer)return;LINK.idled=performance.now();LINK.say({k:'idle',why:U.study?'study':G&&!G.over&&G.L.range?'range':!fighting2()?'menu':!LINK.seated?'full':'pause'})}
-function seatFriend(){if(!LINK||LINK.guest||!LINK.peer)return;LINK.seated=false;if(!fighting2()||!G.seats&&!join(G,DIE))return idle();LINK.seated=true;LINK.bot=null;LINK.calm=false;LINK.out=sender();LINK.w={};LINK.evs=[];ev(G,'say',{t:G.seats[1].body.id+': new commander up here. I am with you.',v:1});LINK.say({k:'start',nat:G.nat,level:G.level,seed:G.seed});post(true)}
+function seatFriend(){if(!LINK||LINK.guest||!LINK.peer)return;LINK.seated=false;if(!fighting2()||!G.seats&&!join(G,DIE))return idle();LINK.seated=true;LINK.bot=null;LINK.calm=false;LINK.out=sender();LINK.w={};LINK.evs=[];ev(G,'say',{t:G.seats[1].body.id+': new commander up here. I am with you.',v:1});LINK.ack=LINK.n;LINK.say({k:'start',n:LINK.n,nat:G.nat,level:G.level,seed:G.seed});post(true)}
 function friendGone(){if(!LINK||!LINK.peer)return;LINK.peer=LINK.bot=LINK.out=null;LINK.seated=false;if(G&&G.seats){const g=U.ghost;leave(G);if(g&&!G.over)newSeat();if(!G.over)banner('Your friend has gone. '+(g?'You have the tank now.':'The computer has that tank now.'))}duoShow()}
 function hostHears(m){if(m.h)return;if(m.k==='hello'){if(LINK.peer&&LINK.peer!==m.from&&LINK.silent<3)return LINK.ch.say({k:'taken',h:1,to:m.from});LINK.peer=m.from;LINK.silent=0;seatFriend();duoShow();return}
  if(m.from!==LINK.peer){if(m.k!=='bye')LINK.ch.say({k:'who',h:1,to:m.from});return}LINK.silent=0;if(m.k==='bye')return friendGone();
+ if(m.a>LINK.ack&&m.a<=LINK.n)LINK.ack=m.a;if(LINK.seated&&LINK.ack<LINK.n&&(m.re||LINK.n-LINK.ack>=WINDOW&&performance.now()-LINK.sent>4000))return seatFriend();
  if(LINK.seated&&G&&G.seats&&!G.over&&!G.seats[1].lost){if(m.k==='in'){LINK.calm=!!m.q;if(!m.b!==!LINK.bot)LINK.bot=m.b?Object.assign(newBot(),{human:true}):null;inSeat(G,1,()=>{G.look=Number.isFinite(m.l)?m.l:null;if(G.hurt.tc)G.hatch=0;else if(!m.b)G.hatch=clamp(m.o|0,0,2)})}
-  else if(m.k==='do'&&Object.prototype.hasOwnProperty.call(CMD,m.n)){const a=m.a.map(v=>v&&typeof v==='object'?LINK.out.of(v.i):v);if(!a.some(v=>v===undefined||typeof v==='number'&&!Number.isFinite(v)))inSeat(G,1,()=>CMD[m.n](...a))}}
+  else if(m.k==='do'&&Object.prototype.hasOwnProperty.call(CMD,m.n)&&Array.isArray(m.a)){const a=m.a.map(v=>v&&typeof v==='object'?LINK.out.of(v.i):v);if(!a.some(v=>v===undefined||typeof v==='number'&&!Number.isFinite(v)))inSeat(G,1,()=>CMD[m.n](...a))}}
  // a browser stops drawing a window that is covered up. The battle goes on as long as one of the two is in sight
  const now=performance.now();if(last!=null&&now-last>150){const s=Math.min(.5,(now-last)/1000);last=now;if(menuUp()||!G)idle();else for(let r=s;r>0;r-=.05)tick(Math.min(.05,r))}}
 // ---- the window that is shown it
-const WHY={menu:'Your friend is choosing the next battle. It opens here by itself.',range:'Your friend is on the range, where there is only one tank. You join in the next battle.',study:'Your friend is walking the ground. You join in the next battle.',full:'There is no tank free for you in this battle. You join as soon as there is one.',pause:'Your friend has opened the menu.'};
-function guestHears(m){if(!m.h)return;if(m.k==='taken'){LINK.note='Somebody else is already in the second tank.';return duoShow()}if(m.k==='who'){LINK.host=null;return}LINK.silent=0;const now=performance.now();if(document.hidden&&now-LINK.said>500)LINK.say({k:'ping'});
- if(m.k==='bye')return hostGone();LINK.host=m.from;LINK.note='';
- if(m.k==='idle'){if(LINK.why!==m.why){LINK.why=m.why;duoShow()}return}LINK.why='';if(m.k==='start'){LINK.in=receiver();LINK.fresh=m;return}if(m.k!=='s'||!LINK.in)return;
+const WHY={menu:'Your friend is choosing the next battle. It opens here by itself.',range:'Your friend is on the range, where there is only one tank. You join in the next battle.',study:'Your friend is walking the ground. You join in the next battle.',full:'There is no tank free for you in this battle. You join as soon as there is one.',pause:'Your friend has opened the menu.',away:'Your friend has put the game away for a moment.'};
+const hello=()=>{const t=performance.now();if(t-(LINK.asked||-1e4)<900)return;LINK.asked=t;LINK.say({k:'hello'})};
+function guestHears(m){if(!m.h)return;if(m.k==='taken'){LINK.note='Somebody else is already in the second tank.';return duoShow()}if(m.k==='who'){LINK.host=null;return hello()}LINK.silent=0;const now=performance.now();if(document.hidden&&now-LINK.said>500)LINK.say({k:'ping'});
+ if(m.k==='bye')return hostGone();if(LINK.host!==m.from){LINK.host=m.from;LINK.deaf=true}LINK.note='';
+ if(m.k==='idle'){if(LINK.why!==m.why){LINK.why=m.why;duoShow()}return}LINK.why='';if(m.k==='start'){if(!Object.prototype.hasOwnProperty.call(NATIONS,m.nat)||!LEVELS[m.level])return;LINK.in=receiver();LINK.deaf=false;LINK.got=m.n;LINK.fresh=m;return}if(m.k!=='s')return;
+ // one went missing, so what comes now makes no sense. Ask for everything again
+ if(LINK.deaf||!LINK.in||m.n!==LINK.got+1){LINK.deaf=true;return hello()}LINK.got=m.n;
  const w=LINK.in.apply(m.m,now),f=LINK.fresh;for(const k of['duo','ride','lost','rate','scan'])LINK[k]=w[k];
  if(f){LINK.fresh=null;LINK.lay=null;const nat=store('nat');setNat(f.nat);if(nat)store('nat',nat);const q=newGame(f.level,f.seed,f.nat),G2=w.g;Object.assign(G2,{N:q.N,L:q.L,R:q.R,mom:null,events:[],seed:f.seed});ground2(G2);enter(f.level,()=>G2);duoShow()}
  ground2(G);if(LINK.lay&&now-LINK.lay.t<400){G.yaw=LINK.lay.y;G.pitch=LINK.lay.p;LINK.in.settle(G,'yaw');LINK.in.settle(G,'pitch')}for(const e of w.ev)if(!document.hidden&&!menuUp()||/^(end|lost|seat)$/.test(e.type))G.events.push(e);if(document.hidden||menuUp())events()}
 const ground2=G=>{GAPS=G.gaps||[];FELL=G.fell||null;VEIL=G.veil||560};
-function shadow(){const now=performance.now();U.rate=LINK.rate||1;U.quiet=U.rate>1;LINK.in.glide(now);ghosts(!!LINK.lost);if(BOT)BOT.scan=LINK.scan||null;events();if(now-LINK.told>45){LINK.told=now;LINK.say({k:'in',l:G.look,o:G.hatch,q:U.calm,b:!!BOT&&!U.ghost})}}
-function hostGone(){if(!LINK.host&&LINK.note)return;LINK.host=LINK.in=null;LINK.note='Your friend\'s window has closed.';if(G&&!G.over)afterwards();duoShow()}
+function shadow(){const now=performance.now();U.rate=LINK.rate||1;U.quiet=U.rate>1;if(LINK.in)LINK.in.glide(now);ghosts(!!LINK.lost);if(BOT)BOT.scan=LINK.scan||null;events();if(LINK.host&&now-LINK.told>45){LINK.told=now;LINK.say({k:'in',l:G.look,o:G.hatch,q:U.calm,b:!!BOT&&!U.ghost})}}
+function hostGone(){if(!LINK.host&&LINK.note)return;LINK.host=LINK.in=null;LINK.note='Your friend has gone. When they are back, so are you.';if(G&&!G.over)afterwards();duoShow()}
 // ---- both of them
 function beat(t){const dt=Math.min(250,t-(LINK.beatAt||t));LINK.beatAt=t;LINK.silent+=dt/1000;const now=performance.now();
- if(LINK.guest){if(!LINK.host){if(now-LINK.said>900)LINK.say({k:'hello'})}else if(LINK.silent>8)hostGone();else if(now-LINK.said>400)LINK.say({k:'ping'});return}
+ if(LINK.guest){if(!LINK.host)hello();else if(LINK.silent>(LINK.why==='away'?600:8))hostGone();else if(now-LINK.said>400)LINK.say({k:'ping'});return}
  if(!LINK.peer)return;if(LINK.silent>8)return friendGone();if(!LINK.seated&&fighting2()&&!menuUp()&&now-(LINK.tried||0)>1500){LINK.tried=now;seatFriend()}if((menuUp()||!LINK.seated)&&now-(LINK.idled||0)>400)idle()}
-function linkUp(room,as){const me=Math.random().toString(36).slice(2,10),L=LINK=Object.assign({room,me,silent:0,sent:0,said:0,told:0,evs:[],peer:null,host:null,note:''},as);L.ch=tabs(room,me,m=>{if(LINK===L)(L.guest?guestHears:hostHears)(m)});L.say=m=>{L.said=performance.now();if(!L.guest){m.h=1;if(L.peer)m.to=L.peer}L.ch.say(m)};return L}
+const newId=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b&31]).join('');
+function linkUp(room,as){const me=newId(8),hear=m=>{if(LINK===L)(L.guest?guestHears:hostHears)(m)},L=LINK=Object.assign({room,me,n:0,ack:0,got:0,up:!RELAY,silent:0,sent:0,said:0,told:0,evs:[],peer:null,host:null,note:''},as);L.say=m=>{L.said=performance.now();if(!L.guest){m.h=1;if(L.peer&&!m.to)m.to=L.peer}else{m.a=m.k==='do'?m.a:L.got;if(L.host)m.to=L.host}if(L.ch)L.ch.say(m)};
+ L.ch=RELAY?relay(RELAY,room,me,hear,on=>{if(LINK!==L)return;L.up=on;L.silent=0;if(on&&L.guest)L.host?L.say({k:'ping',re:1}):hello();duoShow()}):tabs(room,me,hear);return L}
 function hangUp(){if(!LINK)return;LINK.say({k:'bye'});const L=LINK;if(!L.guest)friendGone();L.ch.close();LINK=null;duoShow()}
 // the words in the menu
 const lineTo=()=>location.href.split('#')[0]+'#join='+LINK.room;
 function duoShow(){const p=$('duoT'),b=$('bDuo');document.body.classList.toggle('guest',guest());p.classList.toggle('hide',!LINK);b.classList.toggle('hide',guest());b.textContent=LINK?'Stop playing together':'Play with a friend';b.classList.toggle('on',!!LINK);if(!LINK)return;
- if(guest()){p.textContent=LINK.note||(LINK.host?WHY[LINK.why]||'You are in your friend\'s platoon.':'Looking for your friend\'s window…');return}
- if(LINK.peer)p.textContent='Your friend is here. Choose a side, then press Easy or Hard. Your friend gets the tank next to yours.';else{p.textContent='Put the second window beside this one. If it did not open, ';const a=document.createElement('a');a.textContent='open it here';a.href=lineTo();a.target='_blank';p.append(a,'.')}}
+ if(guest()){p.textContent=(LINK.up?LINK.note:'')||(!LINK.up?'Connecting…':LINK.host?WHY[LINK.why]||'You are in your friend\'s platoon.':RELAY?'Looking for your friend. The game has to be open on their phone too.':'Looking for your friend\'s window…');return}
+ if(LINK.peer)p.textContent='Your friend is here. Choose a side, then press Easy or Hard. Your friend gets the tank next to yours.';
+ else if(RELAY){p.textContent=LINK.up?'Send your friend this link. It opens the game in the tank next to yours.':'Connecting…';const s=document.createElement('button');s.id='bSend';s.textContent=LINK.sentIt||(navigator.share?'Send the link':'Copy the link');s.onclick=sendLink;const u=document.createElement('p');u.id='duoL';u.textContent=lineTo();p.append(s,u)}
+ else{p.textContent='Put the second window beside this one. If it did not open, ';const a=document.createElement('a');a.textContent='open it here';a.href=lineTo();a.target='_blank';p.append(a,'.')}}
 function duoHud(){const say2=(t,s,y)=>{g.textAlign='center';g.textBaseline='middle';g.font='bold 15px ui-monospace,Menlo,monospace';const L=t.split('\n').flatMap(l=>{const o=[];let c='';for(const w of l.split(' ')){if(g.measureText(c+' '+w).width>Math.min(W-40,520)&&c){o.push(c);c=w}else c=c?c+' '+w:w}return o.concat(c)}),wd2=Math.max(...L.map(l=>g.measureText(l).width))+28,h=L.length*20+16;g.fillStyle='rgba(8,12,8,'+.78*s+')';g.fillRect(W/2-wd2/2,y-h/2,wd2,h);g.fillStyle='rgba(255,244,216,'+s+')';L.forEach((l,i)=>g.fillText(l,W/2,y-h/2+18+i*20))};
  const y=Hh*(landscape()?.3:.33);if(guest()&&LINK.why&&G&&!G.over)return say2(LINK.why==='pause'?'PAUSED\n'+WHY.pause:WHY[LINK.why]||'',1,y);const b=U.banner;if(!b)return;const q=(performance.now()-b.at)/1000;if(q>6)U.banner=null;else say2(b.t,clamp((6-q)/.8,0,1),y)}
 function finish2(){const o=G.over,D=duoNow(),i=guest()?1:0,me=D?D[i]:{k:G.kills,f:G.fired},f=D&&D[1-i],n=(k,r)=>k+' with '+r+(r===1?' round':' rounds');
  $('mT').textContent=o.win?(G.atk?wd(G.N,'Ridge held').toUpperCase():'TIME BOUGHT'):'LOST';
  $('mS').innerHTML='<p class="end">'+END[G.nat][o.win?0:1]+'</p><p>'+LEVELS[G.level].name+', two of you. '+o.why+' You killed '+n(me.k,me.f)+(f?', and your friend killed '+n(f.k,f.f):'')+'. The rest of the platoon got '+G.mates+'. '+(G.atk?'Time: ':/have lost/.test(o.why)?'The attack stopped at ':'Time bought for '+G.N.corps+': ')+clock(G.time)+(G.atk?'.':wd(G.N,', ending on ridge ')+(G.bp+1)+' of 3.')+'</p><p style="opacity:.6">Battles with a friend do not count in your own record.</p>';afterwards()}
-$('bDuo').onclick=()=>{if(LINK)return hangUp();linkUp(Math.random().toString(36).slice(2,8),{});try{window.open(lineTo(),'_blank','popup,width='+innerWidth+',height='+innerHeight)}catch(e){}duoShow()};
+async function sendLink(){const url=lineTo(),L=LINK,done=t=>{L.sentIt=t;if(LINK===L)duoShow();setTimeout(()=>{L.sentIt='';if(LINK===L)duoShow()},2500)};
+ if(navigator.share)try{return void await navigator.share({title:'TC89',text:'Take the tank next to mine.',url})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);done('Copied')}catch(e){done('Hold the link below to copy it')}}
+$('bDuo').onclick=()=>{if(LINK)return hangUp();linkUp(newId(12),{});if(!RELAY)try{window.open(lineTo(),'_blank','popup,width='+innerWidth+',height='+innerHeight)}catch(e){}duoShow();$('duoT').scrollIntoView({block:'end'})};
 addEventListener('pagehide',()=>{if(LINK)LINK.say({k:'bye'})});addEventListener('pageshow',e=>{if(e.persisted&&LINK&&!guest())idle()});
-// opened by a link from a friend. This window says nothing aloud until it is asked to, or one computer would say everything twice
-function callIn(){const m=/^#join=(\w+)/.exec(location.hash);if(!m||!window.BroadcastChannel){if(!window.BroadcastChannel)$('bDuo').classList.add('hide');return duoShow()}linkUp(m[1],{guest:true});sound=false;soundLabel();duoShow()}
+// a phone stops everything in a page that is put away. The battle waits for the one who runs it
+document.addEventListener('visibilitychange',()=>{if(RELAY&&document.hidden&&LINK&&!guest()&&LINK.peer)LINK.say({k:'idle',why:'away'})});
+// opened by a link from a friend. A second window on one computer says nothing aloud until it is asked to, or one computer would say everything twice
+function callIn(){const m=/^#join=(\w+)/.exec(location.hash);const can=RELAY||window.BroadcastChannel;if(!m||!can){if(!can)$('bDuo').classList.add('hide');return duoShow()}linkUp(m[1],{guest:true});if(!RELAY){sound=false;soundLabel()}duoShow()}
 // ---------- game flow ----------
 const drop3=m=>{scene.remove(m);const b=m.userData.berm;if(b){scene.remove(b);b.geometry.dispose();b.material.dispose()}};
 const dropSmoke=gr=>{scene.remove(gr);for(const m of gr.children)m.material.dispose()};

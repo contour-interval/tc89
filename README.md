@@ -26,7 +26,8 @@ On a phone the first battle asks whether to turn the phone to look round or to d
 | `docs/MODELS.md` | how the vehicles are drawn and checked |
 | `src/geo.js` | the ground: heights, woods, firing points, the Berlin streets |
 | `src/sim.js` | the battle: rules, both sides' crews, the computer player. It never touches the screen |
-| `src/link.js` | shows one battle in two windows: what has changed since last time, and the channel it goes through |
+| `src/link.js` | shows one battle in two windows or on two phones: what has changed since last time, and the line it goes through |
+| `relay/` | the small Cloudflare Worker that passes messages between two phones, and serves a test page |
 | `src/ui.js` | drawing, sound, controls, menus, stories |
 | `src/index.template.html` | the page and its styles |
 | `test/` | battle tests in Node, and seven browser tests |
@@ -58,6 +59,14 @@ What each level changes: Hard has faster and better enemy crews, one more wave, 
 ## Publishing on GitHub Pages
 
 Push to `main`. In the repository's settings, under Pages, set the source to "GitHub Actions". The workflow runs the tests, and publishes only if they pass. While the repository is private it only runs the tests.
+
+## Playing on two phones
+
+**Play with a friend** opens a second window on the same computer, unless the page names a relay: `<meta name="relay" content="https://...">`. Then it makes a link to send to a friend. The first phone runs the battle and the relay only passes messages on. It stores nothing.
+
+`relay/wrangler.jsonc` has the settings. Put a commit in `COMMIT` and the Worker also serves the game as it was in that commit, with the relay switched on, which is how co-op is tried on real phones without touching the published game. To check it all here, with two phone-sized browsers and Cloudflare's own engine:
+
+    npm run build && npm i --no-save miniflare@4 && node test/relay.mjs
 
 ## Saved results
 
