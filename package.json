@@ -1,0 +1,33 @@
+{
+  "name": "tc89",
+  "version": "1.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN README.md",
+  "author": "Contour Interval",
+  "type": "module",
+  "description": "TC89: command one tank in an alternative 1989",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test test/sim.test.mjs test/models.test.mjs",
+    "test:browser": "node build.mjs && node test/browser.mjs",
+    "audit": "node build.mjs && node tools/audit.mjs",
+    "balance": "node build.mjs && node tools/balance.mjs",
+    "worth": "node build.mjs && node tools/worth.mjs",
+    "serve": "node build.mjs && npx http-server dist -p 8089",
+    "test:lost": "node build.mjs && node test/lost.mjs",
+    "ablation": "node build.mjs && node tools/ablation.mjs",
+    "fields": "node build.mjs && node tools/fields.mjs",
+    "lines": "node build.mjs && node tools/lines.mjs",
+    "flanking": "node build.mjs && node tools/flanking.mjs",
+    "doctrine": "node build.mjs && node tools/doctrine.mjs",
+    "strikes": "node build.mjs && node tools/strikes.mjs",
+    "gun": "node build.mjs && node tools/gun.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0",
+    "three": "0.128.0"
+  }
+}

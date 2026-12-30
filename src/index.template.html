@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>TC89</title>
+<meta name="claude:search" content="TC89, a tank commander game set in an alternative 1989: M1A1 at Fulda, Chieftain at Sibbesse, Leopard 2 at Kassel, Sheridan and Iranian Chieftains in the Zagros, Merkava on the Golan, K1 north of Seoul, Strv 103 at Kalix and more">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#dfe8d8;font:13px/1.35 ui-monospace,Menlo,monospace;overscroll-behavior:none}
+#gl,#hud{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.end{font-family:Georgia,serif;font-size:16px;line-height:1.5;margin:4px 0 14px}#grain,#vig{position:fixed;inset:0;pointer-events:none}#vig{background:radial-gradient(circle at 50% 50%,#0000 45vw,#000e 66vh)}#vig.wide{background:radial-gradient(circle at 50% 50%,#0000 90vw,#000e 90vh)}
+#top{position:fixed;left:0;right:138px;top:0;padding:calc(env(safe-area-inset-top) + 6px) 8px 0;font-size:11.5px;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+#msg{margin-top:4px;color:#ffe27a;white-space:pre-line}#msg:not(:empty),#stat:not(:empty){background:rgba(8,12,8,.5);padding:3px 7px;border-radius:6px;width:fit-content}
+#side{position:fixed;right:5px;top:calc(env(safe-area-inset-top) + 5px);width:128px;display:flex;flex-direction:column;gap:4px}
+#bMenu{flex:none;padding:5px 3px;font-size:11.5px}
+#side canvas{width:128px;border:1px solid #56684f;border-radius:8px;background:#0b100bd8}
+#ctl{position:fixed;left:0;right:0;bottom:0;padding:4px 6px calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(#0000,#000d 20%)}
+.r{display:flex;gap:5px;margin-top:5px}
+button{font:inherit;color:#dfe8d8;background:#1c261dee;border:1px solid #56684f;border-radius:9px;padding:9px 3px;flex:1;touch-action:manipulation}
+button.on{background:#4a5a2a;border-color:#d8ffd0;font-weight:700}button:disabled{opacity:.4}
+#bFire{background:#6a2a20;border-color:#c96a55;font-weight:700;font-size:17px;padding:16px 3px;flex:1.3}
+#bDes,#bLase{font-size:16px;font-weight:700;padding:16px 3px;background:#2c4a30;border-color:#5a9060}
+.ov{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);z-index:5}
+.box{max-width:430px;width:100%;max-height:94%;overflow:auto;border:1px solid #56684f;border-radius:14px;background:#111711;padding:12px}
+#tabs button,#sides button{position:relative}#tabs button[data-b]::after,#sides button[data-b]::after{content:attr(data-b);position:absolute;top:1px;right:4px;font-size:10px;color:#ffd97a}
+svg.fl{width:21px;height:14px;vertical-align:-2px;border-radius:1.5px}
+#sides{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.box #sides button canvas{display:block;width:100%;max-width:210px;height:auto;margin:-2px auto 2px}#sides button{margin:0;flex:1 1 40%;text-align:center;padding:9px 3px;font-size:13px}.box #sides button.on{background:#4a5a28;border-color:#cfe08a}
+#regs{display:flex;gap:0;margin-bottom:8px;border-bottom:1px solid #46603a}#regs button{flex:1 1 auto;margin:0;padding:9px 3px;font-size:12px;text-align:center;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;opacity:.7}#regs button.on{background:none;border-bottom-color:#a9c46a;opacity:1}#tabs{display:flex;flex-wrap:wrap;gap:6px}#tabs button{flex:1 1 30%!important}.box #tabs button{margin:0;text-align:center;padding:8px 3px;font-size:12px}
+#menu .box{display:flex;flex-direction:column}#menu .box>*{flex:none}#menu h1{order:-2}#menu .after #mS{order:-1}#seat,#lv{display:flex;gap:6px;margin-top:7px}.box #seat button,.box #lv button{margin:0;flex:1;text-align:center;padding:9px 2px}.box #seat button{font-size:12px;padding:7px 2px}#lv button{background:#5a2a20;border-color:#c96a55}#brief{color:#cfe08a}#bRes{background:#2c4a30;border-color:#5a9060;font-weight:700;text-align:center!important}summary{padding:6px 0}
+h1{margin:0 0 6px;font-size:19px;letter-spacing:.1em}p{margin:6px 0;font-size:12px}.box button{width:100%;margin-top:7px;text-align:left;padding:9px 11px}
+#ai{display:none}.watching #ai{display:flex;gap:4px;margin:0 0 6px;align-items:stretch;pointer-events:none}#ai b{flex:1;min-width:0;text-align:center;font:600 11px/1.15 ui-monospace,monospace;padding:7px 2px;border-radius:7px;border:1px solid #8a6a2a;background:#1d1809cc;color:#c9b078;white-space:nowrap;overflow:hidden}#ai b.on{background:#e0a63a;border-color:#ffd98a;color:#1a1204}#ai i{font:600 10px/1 ui-monospace,monospace;color:#e0b860;align-self:center;padding:0 2px}@media (orientation:landscape){.watching #ai{position:fixed;left:232px;right:156px;bottom:7px;margin:0}}#ctl.watching #cols button{background:#17334b;border-color:#5fa8dc;color:#e2f2ff}
+.hide,.watching #bL,.watching #bFall,.watching #bPop,.watching #bHatch{display:none!important}
+#big{width:100%;border-radius:8px;touch-action:none;display:block}
+#mapov{z-index:4;background:#000a}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #2c382c;padding:3px 4px;text-align:left}td+td,th+th{text-align:right}
+.date{color:#ffe27a;letter-spacing:.12em}summary{margin-top:10px;font-size:12px}
+#rAir{font-size:12px;line-height:1.35;color:#ffe27a;text-align:center;white-space:pre-line;padding:5px 4px;border:1px solid #6b6034;background:#1a1808cc;border-radius:4px;margin-bottom:5px}*{-webkit-touch-callout:none}#head{order:-2;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}#head h1{margin:0}#gT{color:#ffb27a;line-height:1.5;margin:8px 0 0}#globe{width:140px;height:140px;flex:none;touch-action:none}#mbtn #globe{display:block;margin:10px auto 0}.after #globe,.after #gT{display:none}.after #head{margin:0}#tabs button{max-width:calc(25% - 4.5px)}#xtra{display:flex;gap:6px;margin-top:6px}.box #xtra button{margin:0;flex:1;text-align:center;padding:10px 2px;font-size:12.5px}#lab{opacity:.65;margin:8px 0 0}#walk{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;gap:5px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));justify-content:center}.study #walk{display:flex}#walk button{flex:1;max-width:130px;padding:11px 2px;font-size:12.5px;text-align:center;margin:0}#walk button.on{background:#2c4a30;border-color:#5a9060}.walk #ctl,.walk #side,.walk #top,.walk #vig,.study #ctl,.study #side{display:none}
+#recs .s{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px;line-height:1.3}#recs .s canvas{width:54px;height:40px;flex:none}#recs .v{display:flex;align-items:center;gap:10px;margin:7px 0;padding-top:7px;border-top:1px solid #2c382c;font-size:12px;line-height:1.35}#recs .v canvas{width:132px;height:53px;flex:none}#recs h4{margin:12px 0 2px;font-size:12px;color:#ffe27a;letter-spacing:.08em}#eyesr{gap:3px;margin:0 0 2px}#eyesr button{flex:1;min-width:0;padding:3px 0 2px;border-radius:7px;font-size:8.5px;line-height:1.1;height:38px}#eyesr button{white-space:nowrap;overflow:hidden;letter-spacing:-.35px}#eyesr svg{display:block;margin:0 auto 1px;width:30px;height:20px}#eyesr button.on{background:#4a5a2a;border-color:#d8ffd0}#eyesr button.hs{border-bottom:2px solid #ffd97a}#ctl:not(.watching) #bDes,#ctl:not(.watching) #bZoom,#ctl:not(.watching) #bHatch,.watching #eyesr{display:none!important}#cols{display:flex;gap:12px;align-items:flex-end}#crew{flex:1.25}#guns{flex:1}.col .r{gap:4px;margin-top:4px}.col button{min-height:40px;padding:4px 2px;font-size:12px;line-height:1.15}
+#guns #bFire{font-size:18px;min-height:54px}#guns #bDes,#guns #bLase{font-size:13px;min-height:50px;padding:4px 2px}
+@media (orientation:landscape) and (max-height:540px){
+#ctl{background:none;padding:0 calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);pointer-events:none}
+#ctl button{pointer-events:auto}#cols{justify-content:space-between}#crew{flex:0 0 214px}#guns{flex:0 0 138px}#rBail button{width:214px;flex:none}
+#guns #bFire{min-height:66px}#eyesr{position:fixed;left:calc(50% + 34px);transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 6px);width:min(330px,calc(100vw - 400px - env(safe-area-inset-left) - env(safe-area-inset-right)));margin:0}
+#guns #bDes,#guns #bLase{min-height:44px}#guns #bFire{min-height:48px}
+#menu{padding:6px calc(env(safe-area-inset-right) + 8px) 6px calc(env(safe-area-inset-left) + 8px)}
+#menu .box{max-width:780px;max-height:100%;display:grid;grid-template-columns:1.15fr 1fr;column-gap:14px;align-content:start}
+#menu .box>*{grid-column:1}#menu #mbtn{grid-column:2;grid-row:1/span 9}
+#menu p{font-size:11px;margin:4px 0;line-height:1.3}#mbtn button{margin-top:5px;padding:6px 9px}#lv span{font-size:10px!important}
+#side{right:calc(env(safe-area-inset-right) + 6px)}
+#top{right:150px;padding-left:calc(env(safe-area-inset-left) + 8px)}
+#vig{background:radial-gradient(ellipse 72% 90% at 50% 50%,#0000 60%,#000e 100%)}#vig.wide{background:radial-gradient(ellipse 100% 110% at 50% 50%,#0000 70%,#000d 100%)}
+#mapov{padding:6px calc(env(safe-area-inset-right) + 6px) 6px calc(env(safe-area-inset-left) + 6px)}
+#mapov .box{display:flex;gap:10px;align-items:center;width:auto;max-width:100%;max-height:100%;padding:8px}
+#mapov #big{width:min(calc(100vw - 250px),calc((100vh - 40px) * 1.529));width:min(calc(100vw - 250px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - 40px) * 1.529));flex:none}
+#mside{width:170px;flex:none}#mapov #mside .r{flex-direction:column}
+}
+@media (orientation:landscape) and (max-height:340px){#menu p{font-size:10px}#menu h1{font-size:15px}#mbtn button{padding:9px}}
+#tabs button{font-size:11.5px;padding-left:3px;padding-right:3px;flex:1}
+#regs button{font-size:12.5px}#regs button{white-space:nowrap}</style></head><body>
+<canvas id="gl"></canvas><div id="grain"></div><div id="vig"></div><canvas id="hud"></canvas>
+<div id="top"><div id="stat"></div><div id="msg"></div></div>
+<div id="side"><canvas id="mini" width="220" height="144"></canvas><button id="bMenu">☰ Menu</button></div>
+<div id="ctl">
+<div class="r" id="rBail"><button id="bBail">BAIL OUT — save the crew</button></div>
+<div class="r" id="eyesr"></div>
+<div id="ai"></div>
+<div id="cols">
+<div class="col" id="crew">
+<div class="r"><button id="bDown">Back down</button><button id="bL">Scoot</button></div>
+<div class="r"><button id="bFall">Fall back</button><button id="bPop">Pop smoke</button></div>
+<div class="r"><button id="bHatch" class="cmd">Hatch</button><button id="bZoom">View</button></div></div>
+<div class="col" id="guns">
+<div class="r"><button id="bDes">GUN SIGHT</button><button id="bLase" class="gun">LASE</button></div>
+<div class="hide" id="rAir"></div>
+<div class="r"><button id="bFire">FIRE</button></div></div></div></div>
+<div id="mapov" class="ov hide"><div class="box">
+<canvas id="big" width="720" height="471"></canvas>
+<div id="mside"><p id="mapt"></p>
+<div class="r hide" id="rRoute"><button id="bCov">Covered route</button><button id="bRun">Dash, exposed</button></div>
+<button id="bClose">Close map</button></div></div></div>
+<div id="walk"></div>
+<div id="menu" class="ov"><div class="box"><div id="head"><div><h1 id="mT">TC89</h1><p id="gT"></p></div><canvas id="globe" width="280" height="280"></canvas></div>
+<div id="tabs"></div><div id="sides"></div><p id="brief"></p>
+<div id="mbtn"><button id="bRes" class="hide">Resume</button><div id="seat"><button id="bCmd">Command</button><button id="bWatch">Watch</button></div><div id="lv"></div>
+<div id="xtra"><button id="bStudy">Walk the ground</button><button id="bSnd">Sound: on</button></div><p id="lab"></p></div>
+<div id="mS"></div>
+<details id="rec"><summary>Symbols, and what you will meet here</summary><div id="recs"></div></details>
+<details><summary>How to fight the tank</summary>
+<p><b>Gun:</b> tap a vehicle and the gunner lays on it, then press FIRE. Tap empty ground and he searches there. GUN SIGHT shows what he sees, and you can tap in it too. You only lay the gun yourself if he is hurt.</p>
+<p><b>Driver:</b> Back down hides you. Scoot moves you a short way. Fall back takes you to the next position. Hold a finger on any ground and he drives there and gets behind whatever cover is close. HALT stops him. Tapping an arrow or the small map works too.</p>
+<p><b>Staying alive:</b> with only the turret showing you are hit about half as often. Keep your front towards the enemy, because the sides are thin on every tank here. In a dug pit you can stay for a long time. Drop to the bottom when shells are coming, and shift to the next pit when they have found the range. In the open, shoot two or three times and then move.</p>
+<p><b>Your side:</b> the other tanks and the two infantry carriers have their own callsigns and work on your flanks. The guns fire without being asked when the enemy bunches up, best of all as he crosses a target marked T on the map, and they put smoke behind you when you fall back. Once in most battles something much bigger comes, such as jets, attack helicopters or rockets. None of them can hit what nobody can see, so your part is to find the enemy and keep him in sight until they arrive.</p>
+<p><b>Fronts:</b> each front has its own ground and its own tank, and the story above tells you what is different there. ✓ marks a win on Easy and ★ a win on Hard.</p>
+<p style="opacity:.6">Fiction, with invented people. Each battlefield is its own what-if. They do not all belong to one war. Unofficial, and not endorsed by any army, unit or manufacturer. Woods and range layouts are estimated, and vehicle performance is simplified. Terrain: SRTM data courtesy of the U.S. Geological Survey, and Europe terrain data produced using Copernicus data and information funded by the European Union (EU-DEM layers), via Mapzen Terrain Tiles. Berlin streets and buildings: © OpenStreetMap contributors, changed to look like 1989. Recorded crew voices are computer generated, not real people: American, British and Chinese by Kokoro-82M (Apache 2.0); Danish, Turkish, Korean and Japanese by Supertonic 3 (OpenRAIL-M); the others by Piper voices made from public-domain recordings, except that Arabic uses ClArTTS and one Russian voice builds on Hi-Fi TTS (both CC BY 4.0). 3D: three.js, MIT licence.</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/*SIM*/
+</script>
+<script>
+/*UI*/
+</script></body></html>

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.hgt.gz
+out/
+__pycache__/
+tools/maps/tiles/
+tools/maps/work/
+tools/voices/models/
+tools/voices/work/
