@@ -13,6 +13,10 @@ You command one tank in a 1989 that went differently. Twenty fronts, two sides o
 
 `npm run build` writes `dist/index.html`. That one file is the game, apart from three.js, which it loads from cdnjs.
 
+## Tilt to look, an experiment
+
+On a phone the menu has a switch, off to begin with, that lets you turn the phone to look round. The code is in one block in `src/ui.js`; search for `TILT`. Motion needs https, and an iPhone asks for permission each time.
+
 ## Where things are
 
 | | |
@@ -24,7 +28,7 @@ You command one tank in a 1989 that went differently. Twenty fronts, two sides o
 | `src/sim.js` | the battle: rules, both sides' crews, the computer player. It never touches the screen |
 | `src/ui.js` | drawing, sound, controls, menus, stories |
 | `src/index.template.html` | the page and its styles |
-| `test/` | battle tests in Node, and six browser tests |
+| `test/` | battle tests in Node, and seven browser tests |
 | `tools/*.mjs` | tuning and studies, below |
 | `tools/pictures/` | pictures of vehicles, line-ups, battles and menus, written to `out/`. Needs Python, `pip install playwright pillow` |
 | `tools/maps/` | how the ground was made, with its own README |

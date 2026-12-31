@@ -12,7 +12,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node build.mjs && node --test test/sim.test.mjs test/models.test.mjs test/stories.test.mjs",
-    "test:browser": "node build.mjs && node test/browser.mjs && node test/views.mjs && node test/first.mjs && node test/ground.mjs && node test/walk.mjs",
+    "test:browser": "node build.mjs && node test/browser.mjs && node test/views.mjs && node test/first.mjs && node test/ground.mjs && node test/tilt.mjs && node test/walk.mjs",
     "audit": "node build.mjs && node tools/audit.mjs",
     "balance": "node build.mjs && node tools/balance.mjs",
     "worth": "node build.mjs && node tools/worth.mjs",
