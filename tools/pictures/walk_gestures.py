@@ -1,4 +1,4 @@
-"""Every gesture of the walk view, made with real touch events: drag, flick, pinch, tilt, twist, double tap, hold, compass.
+"""Every gesture of the walk view, made with real touch events: drag, pinch, hold, tap, compass.
 
     python3 tools/pictures/walk_gestures.py [side] [land]
 """
@@ -17,15 +17,12 @@ with browser() as b:
     def shot(n):pg.wait_for_timeout(500);shots.append(snap(pg));print(n,st())
     X,Y=V[0]/2,V[1]/2
     print('start',st());drag([(X,Y)],[(X+80,Y+60)],hold=150);pg.wait_for_timeout(700);print('drag',st())
-    drag([(X,Y)],[(X-90,Y)],n=4);a=st();pg.wait_for_timeout(700);print('flick',a,st())
     drag([(X-30,Y),(X+30,Y)],[(X-110,Y),(X+110,Y)]);print('pinch out',st())
-    drag([(X-60,Y),(X+60,Y)],[(X-60,Y-90),(X+60,Y-90)]);shot('tilt')
-    drag([(X-60,Y),(X+60,Y)],[(X,Y-60),(X,Y+60)],n=16);print('twist',st())
-    for _ in 1,2:T('touchStart',[(X,Y)]);T('touchEnd',[]);pg.wait_for_timeout(90)
-    pg.wait_for_timeout(1800);shot('double tap')
     T('touchStart',[(X,Y+40)]);pg.wait_for_timeout(700);T('touchEnd',[]);pg.wait_for_timeout(1700);shot('hold')
+    for _ in range(4):drag([(X-20,Y),(X+20,Y)],[(X-120,Y),(X+120,Y)]);pg.wait_for_timeout(1800)
+    shot('stand')
     drag([(X,Y)],[(X+120,Y-30)]);shot('look')
-    T('touchStart',[(X,Y+90)]);T('touchEnd',[]);pg.wait_for_timeout(1900);shot('tap walk')
+    T('touchStart',[(X,Y+90)]);pg.wait_for_timeout(700);T('touchEnd',[]);pg.wait_for_timeout(1900);shot('hold walk')
     drag([(X-110,Y),(X+110,Y)],[(X-30,Y),(X+30,Y)]);pg.wait_for_timeout(1800);shot('rise')
     w=pg.evaluate("__t.U.walk.comp");T('touchStart',[(w['x'],w['y'])]);T('touchEnd',[]);pg.wait_for_timeout(1800);print('compass',st())
     pg.evaluate("[...document.querySelector('#walk').children].find(b=>b.key==='show').click()");pg.wait_for_timeout(2500);shot('line-up')

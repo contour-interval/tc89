@@ -6,7 +6,7 @@ You command one tank in a 1989 that went differently. Twenty fronts, two sides o
 
     npm install
     npm test                 # every side fights a battle to its end, with no drawing (144 tests, a few minutes)
-    npm run test:browser     # opens the game in Chrome, portrait and landscape, starts all forty sides, checks the views and the taps, plays the first lesson, and presses buttons at random to look for a screen with no way out
+    npm run test:browser     # opens the game in Chrome, portrait and landscape, starts all forty sides, checks the views and the taps, plays the first lesson, walks the ground, and presses buttons at random to look for a screen with no way out
     npm run test:lost        # takes the graphics memory away in mid battle, as a phone can, and checks that the picture comes back
                              # node test/lost.mjs --webkit does the same in Safari's engine (npx playwright install webkit)
     npm run serve            # play it at http://localhost:8089
@@ -24,7 +24,7 @@ You command one tank in a 1989 that went differently. Twenty fronts, two sides o
 | `src/sim.js` | the battle: rules, both sides' crews, the computer player. It never touches the screen |
 | `src/ui.js` | drawing, sound, controls, menus, stories |
 | `src/index.template.html` | the page and its styles |
-| `test/` | battle tests in Node, and five browser tests |
+| `test/` | battle tests in Node, and six browser tests |
 | `tools/*.mjs` | tuning and studies, below |
 | `tools/pictures/` | pictures of vehicles, line-ups, battles and menus, written to `out/`. Needs Python, `pip install playwright pillow` |
 | `tools/maps/` | how the ground was made, with its own README |
