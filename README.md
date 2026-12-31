@@ -5,7 +5,7 @@ You command one tank in a 1989 that went differently. Twenty fronts, two sides o
 **Play it at <https://contour-interval.github.io/tc89/>.** To change tanks, maps, difficulty, stories or voices, read [MODDING.md](MODDING.md).
 
     npm install
-    npm test                 # every side fights a battle to its end, with no drawing (144 tests, a few minutes)
+    npm test                 # every side fights a battle to its end, with no drawing, and every story still has its links (196 tests, a few minutes)
     npm run test:browser     # opens the game in Chrome, portrait and landscape, starts all forty sides, checks the views and the taps, plays the first lesson, walks the ground, and presses buttons at random to look for a screen with no way out
     npm run test:lost        # takes the graphics memory away in mid battle, as a phone can, and checks that the picture comes back
                              # node test/lost.mjs --webkit does the same in Safari's engine (npx playwright install webkit)

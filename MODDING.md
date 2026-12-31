@@ -96,6 +96,8 @@ The second side of a front usually has a map with `flip`, which is the same grou
 
 In `src/ui.js`, `NATO_TEXT` holds each side's story, briefing and radio call, and `END` holds two endings for each side, won and lost. Both are plain text with a little HTML. Keep the quotation marks and backslashes as they are.
 
+`WIKI`, just below `NATO_TEXT`, lists which words of a story link to which Wikipedia article. Write the words exactly as they stand in the story, and the article by its title. If the words alone could mean more than one place, add some of the words around them and put square brackets round the part to link, as in `"from [Stalingrad]"`. After a story changes, `npm test` says which links no longer fit.
+
 ## Change the voices
 
 A changed line shows up on screen straight away, but the crew can only say what has been recorded. A line with no recording is silent, or is spoken only in part. `tools/voices/README.md` explains how to record new lines with free speech models.
