@@ -8,6 +8,7 @@ The code is dense. Search for these names.
 |---|---|
 | One step of a battle, everything in order | `step` |
 | What Easy, Hard and the range switch on | `LEVELS` |
+| The first lesson on the range, before the six tasks | `LESSON`, `lesson`; its words are in `teach` in `src/ui.js` |
 | Each side: tank, platoon, opponent, special rules | `NATIONS` |
 | Who can see whom | `los`, `showing`, `spot` |
 | Chance of hitting, by tank, range and movement | the table under the comment "How well each tank shoots", then `fire` |

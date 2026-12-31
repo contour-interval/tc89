@@ -26,6 +26,7 @@ svg.fl{width:21px;height:14px;vertical-align:-2px;border-radius:1.5px}
 #regs{display:flex;gap:0;margin-bottom:8px;border-bottom:1px solid #46603a}#regs button{flex:1 1 auto;margin:0;padding:9px 3px;font-size:12px;text-align:center;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;opacity:.7}#regs button.on{background:none;border-bottom-color:#a9c46a;opacity:1}#tabs{display:flex;flex-wrap:wrap;gap:6px}#tabs button{flex:1 1 30%!important}.box #tabs button{margin:0;text-align:center;padding:8px 3px;font-size:12px}
 #menu .box{display:flex;flex-direction:column}#menu .box>*{flex:none}#menu h1{order:-2}#menu .after #mS{order:-1}#seat,#lv{display:flex;gap:6px;margin-top:7px}.box #seat button,.box #lv button{margin:0;flex:1;text-align:center;padding:9px 2px}.box #seat button{font-size:12px;padding:7px 2px}#lv button{background:#5a2a20;border-color:#c96a55}#brief{color:#cfe08a}#bRes{background:#2c4a30;border-color:#5a9060;font-weight:700;text-align:center!important}summary{padding:6px 0}
 h1{margin:0 0 6px;font-size:19px;letter-spacing:.1em}p{margin:6px 0;font-size:12px}.box button{width:100%;margin-top:7px;text-align:left;padding:9px 11px}
+#les{display:flex;gap:8px;align-items:center;margin:0 0 6px;padding:8px 10px;background:#0f160fee;border:1px solid #ffe14d;border-radius:10px;font-size:13.5px;line-height:1.35;pointer-events:auto}#lesT{flex:1}#les b{color:#ffe14d}#les button{flex:none;padding:8px 10px;font-size:12px}@keyframes pulse{50%{box-shadow:0 0 0 5px #ffe14d99;border-color:#ffe14d}}.pulse{animation:pulse 1s infinite;border-color:#ffe14d!important}.box #lv button.first{background:#2c4a30;border-color:#8fd08f}#bug{display:block;margin:10px 0 2px;font-size:12px;color:#9fc6e8}
 #bFast{display:none}.watching #bFast{display:block;flex:.5}#ctl.watching #bDes,#ctl.watching #bFast{background:#17334b;border-color:#5fa8dc;color:#e2f2ff}#ctl.watching #bFast.on{background:#2f6fa3}
 .watching :is(#bDown,#bL,#bFall,#bPop,#bFire){background:#1d1809e6;border-color:#6b5426;color:#c9b078}.watching :is(#bDown,#bL,#bFall,#bPop,#bFire).on{background:#e0a63a;border-color:#ffd98a;color:#1a1204}#bFire{white-space:pre-line}#guns .r #bDes{min-height:44px}.watching #guns #bFire{font-size:15px}
 #ctl.watching #eyesr button.his{color:#ffcf6e;border-color:#e0a63a;box-shadow:inset 0 -4px #e0a63a}#ctl.watching #eyesr button.on{background:#1f5f94;border-color:#9fd6ff;color:#fff}#ctl.watching #eyesr button.lock{opacity:.42}
@@ -41,7 +42,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
 #ctl{background:none;padding:0 calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);pointer-events:none}
 #ctl button{pointer-events:auto}#cols{justify-content:space-between}#crew{flex:0 0 214px}#guns{flex:0 0 138px}#rBail button{width:214px;flex:none}
 #guns #bFire{min-height:66px}#eyesr{position:fixed;left:calc(50% + 34px);transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 6px);width:min(330px,calc(100vw - 400px - env(safe-area-inset-left) - env(safe-area-inset-right)));margin:0}
-#guns #bDes,#guns #bLase{min-height:44px}#guns #bFire{min-height:48px}
+#guns #bDes,#guns #bLase{min-height:44px}#guns #bFire{min-height:48px}#les{position:fixed;left:calc(50% + 34px);transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 58px);width:min(330px,calc(100vw - 400px));margin:0;font-size:12px;padding:5px 8px}
 #menu{padding:6px calc(env(safe-area-inset-right) + 8px) 6px calc(env(safe-area-inset-left) + 8px)}
 #menu .box{max-width:780px;max-height:100%;display:grid;grid-template-columns:1.15fr 1fr;column-gap:14px;align-content:start}
 #menu .box>*{grid-column:1}#menu #mbtn{grid-column:2;grid-row:1/span 9}
@@ -61,6 +62,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
 <div id="top"><div id="stat"></div><div id="msg"></div></div>
 <div id="side"><canvas id="mini" width="220" height="144"></canvas><button id="bMenu">☰ Menu</button></div>
 <div id="ctl">
+<div id="les" class="hide"><div id="lesT"></div><button id="bSkip">Skip</button></div>
 <div class="r" id="rBail"><button id="bBail">BAIL OUT — save the crew</button></div>
 <div class="r" id="eyesr"></div>
 <div id="cols">
@@ -81,13 +83,14 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
 <div id="menu" class="ov"><div class="box"><div id="head"><div><h1 id="mT">TC89</h1><p id="gT"></p></div><canvas id="globe" width="280" height="280"></canvas></div>
 <div id="tabs"></div><div id="sides"></div><p id="brief"></p>
 <div id="mbtn"><button id="bRes" class="hide">Resume</button><div id="seat"><button id="bCmd">Command</button><button id="bWatch">Watch</button></div><div id="lv"></div>
-<div id="xtra"><button id="bStudy">Walk the ground</button><button id="bSnd">Sound: on</button></div><p id="lab"></p></div>
+<div id="xtra"><button id="bStudy">Walk the ground</button><button id="bSnd">Sound: on</button></div><button id="bLes" class="hide">Take the driving lesson again</button><p id="lab"></p><a id="bug" href="https://github.com/contour-interval/tc89/issues/new" target="_blank" rel="noopener">Report a problem on GitHub</a></div>
 <div id="mS"></div>
 <details id="rec"><summary>Symbols, and what you will meet here</summary><div id="recs"></div></details>
 <details><summary>How to fight the tank</summary>
 <p><b>Gun:</b> tap a vehicle and the gunner lays on it, then press FIRE. Tap empty ground and he searches there. Gun shows what he sees, and you can tap in it too. Whatever you look through next points where you were already looking, and if the gun is somewhere else he brings it round. You only lay the gun yourself if he is hurt.</p>
+<p><b>Hard:</b> nothing is marked. Look round with your eyes or the binos and tap a vehicle when you find one. The gunner still finds the range, aims and leads it for you.</p>
 <p><b>Watching:</b> the buttons are the same. Amber shows what the computer is doing, and blue is yours. Outside looks on from behind. Follow shows exactly what the computer looks at and through what. Drag, or pick a glass, to look round for yourself, but the hatch stays as the computer has it. TAKE OVER gives you the tank.</p>
-<p><b>Driver:</b> Back down hides you. Scoot moves you a short way. Fall back takes you to the next position. Hold a finger on any ground and he drives there and gets behind whatever cover is close. HALT stops him. Tapping an arrow or the small map works too.</p>
+<p><b>Driver:</b> Back down hides you. Scoot moves you a short way sideways. Fall back takes you to the next position. Hold a finger on any ground and he drives there and gets behind whatever cover is close. HALT stops him. Tapping an arrow or the small map works too.</p>
 <p><b>Staying alive:</b> with only the turret showing you are hit about half as often. Keep your front towards the enemy, because the sides are thin on every tank here. In a dug pit you can stay for a long time. Drop to the bottom when shells are coming, and shift to the next pit when they have found the range. In the open, shoot two or three times and then move.</p>
 <p><b>Your side:</b> the other tanks and the two infantry carriers have their own callsigns and work on your flanks. The guns fire without being asked when the enemy bunches up, best of all as he crosses a target marked T on the map, and they put smoke behind you when you fall back. Once in most battles something much bigger comes, such as jets, attack helicopters or rockets. None of them can hit what nobody can see, so your part is to find the enemy and keep him in sight until they arrive.</p>
 <p><b>Fronts:</b> each front has its own ground and its own tank, and the story above tells you what is different there. ✓ marks a win on Easy and ★ a win on Hard.</p>
