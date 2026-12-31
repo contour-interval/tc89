@@ -36,7 +36,7 @@ def game(b,errors=None,expose=None,size=PHONE,init=None):
     return pg
 def watch(pg,side,level=2):
     """start a battle that the computer fights"""
-    pg.evaluate("([s,l])=>{document.querySelector('#s_'+s).click();document.querySelector('#bWatch').click();document.querySelectorAll('#lv button')[l].click()}",[side,level])
+    pg.evaluate("([s,l])=>{document.querySelector('#s_'+s).click();document.querySelectorAll('#lv button')[l].click();document.querySelector('#bWatch').click()}",[side,level])
 def snap(pg):
     from PIL import Image;import io
     return Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
