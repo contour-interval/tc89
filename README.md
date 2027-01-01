@@ -62,7 +62,7 @@ Push to `main`. In the repository's settings, under Pages, set the source to "Gi
 
 ## Playing on two phones
 
-**Play with a friend** opens a second window on the same computer, unless the page names a relay: `<meta name="relay" content="https://...">`. Then it makes a link to send to a friend. The first phone runs the battle and the relay only passes messages on. It stores nothing.
+It is off until **Two players** is switched on in the menu. **Invite a friend** then makes a link to send, through the author's relay on the published game or whatever a page names with `<meta name="relay" content="https://...">`. With no relay it opens a second window on the same computer. The first phone runs the battle and the relay only passes messages on. It stores nothing.
 
 `relay/wrangler.jsonc` has the settings. Put a commit in `COMMIT` and the Worker also serves the game as it was in that commit, with the relay switched on, which is how co-op is tried on real phones without touching the published game. To check it all here, with two phone-sized browsers and Cloudflare's own engine:
 

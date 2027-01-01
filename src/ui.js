@@ -1229,7 +1229,8 @@ let BOT=null;
 // ---------- a friend in the same platoon ----------
 // This window either runs the battle (and is seat 0) or shows the one that another window runs (and is seat 1). Alone, LINK is null.
 // A page that names a relay can reach a friend's phone. Without one, the friend is a second window on this computer
-const RELAY=(()=>{const m=document.querySelector('meta[name=relay]');try{return m&&window.WebSocket?new URL(m.content,location.href.split('#')[0]).href:''}catch(e){return''}})();
+const RELAY=(()=>{const m=document.querySelector('meta[name=relay]');// the published game has its author's relay. A copy anywhere else has none unless its page names one
+ const at=m?m.content:location.hostname==='contour-interval.github.io'?'https://tc89-coop.contour-interval.workers.dev/':'';try{return at&&window.WebSocket?new URL(at,location.href.split('#')[0]).href:''}catch(e){return''}})();
 let LINK=null,DIE='take';const PALC='#a8ff9a',guest=()=>!!(LINK&&LINK.guest);
 // the landing craft or parachute load that your own tank is, while the platoon still carries it
 const rideOf=()=>guest()?LINK.ride:G&&G.seats&&G.seats[G.sat].ride||null;
@@ -1293,7 +1294,9 @@ function linkUp(room,as){const me=newId(8),hear=m=>{if(LINK===L)(L.guest?guestHe
 function hangUp(){if(!LINK)return;LINK.say({k:'bye'});const L=LINK;if(!L.guest)friendGone();L.ch.close();LINK=null;duoShow()}
 // the words in the menu
 const lineTo=()=>location.href.split('#')[0]+'#join='+LINK.room;
-function duoShow(){const p=$('duoT'),b=$('bDuo');document.body.classList.toggle('guest',guest());p.classList.toggle('hide',!LINK);b.classList.toggle('hide',guest());b.textContent=LINK?'Stop playing together':'Play with a friend';b.classList.toggle('on',!!LINK);if(!LINK)return;
+// two players is a switch in the menu, off until somebody turns it on. A friend's link works without it
+const coopOn=()=>store('coop')==='on';
+function duoShow(){const p=$('duoT'),b=$('bDuo');$('bCoop').setAttribute('aria-checked',coopOn()||!!LINK);document.body.classList.toggle('guest',guest());p.classList.toggle('hide',!LINK);b.classList.toggle('hide',guest()||!coopOn()&&!LINK);b.textContent=LINK?'Stop playing together':RELAY?'Invite a friend':'Open a second window';b.classList.toggle('on',!!LINK);if(!LINK)return;
  if(guest()){p.textContent=(LINK.up?LINK.note:'')||(!LINK.up?'Connecting…':LINK.host?WHY[LINK.why]||'You are in your friend\'s platoon.':RELAY?'Looking for your friend. The game has to be open on their phone too.':'Looking for your friend\'s window…');return}
  if(LINK.peer)p.textContent='Your friend is here. Choose a side, then press Easy or Hard. Your friend gets the tank next to yours.';
  else if(RELAY){p.textContent=LINK.up?'Send your friend this link. It opens the game in the tank next to yours.':'Connecting…';const s=document.createElement('button');s.id='bSend';s.textContent=LINK.sentIt||(navigator.share?'Send the link':'Copy the link');s.onclick=sendLink;const u=document.createElement('p');u.id='duoL';u.textContent=lineTo();p.append(s,u)}
@@ -1305,12 +1308,13 @@ function finish2(){const o=G.over,D=duoNow(),i=guest()?1:0,me=D?D[i]:{k:G.kills,
  $('mS').innerHTML='<p class="end">'+END[G.nat][o.win?0:1]+'</p><p>'+LEVELS[G.level].name+', two of you. '+o.why+' You killed '+n(me.k,me.f)+(f?', and your friend killed '+n(f.k,f.f):'')+'. The rest of the platoon got '+G.mates+'. '+(G.atk?'Time: ':/have lost/.test(o.why)?'The attack stopped at ':'Time bought for '+G.N.corps+': ')+clock(G.time)+(G.atk?'.':wd(G.N,', ending on ridge ')+(G.bp+1)+' of 3.')+'</p><p style="opacity:.6">Battles with a friend do not count in your own record.</p>';afterwards()}
 async function sendLink(){const url=lineTo(),L=LINK,done=t=>{L.sentIt=t;if(LINK===L)duoShow();setTimeout(()=>{L.sentIt='';if(LINK===L)duoShow()},2500)};
  if(navigator.share)try{return void await navigator.share({title:'TC89',text:'Take the tank next to mine.',url})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);done('Copied')}catch(e){done('Hold the link below to copy it')}}
+$('bCoop').onclick=()=>{const on=!(coopOn()||LINK);store('coop',on?'on':'off');if(!on&&LINK)hangUp();duoShow();if(on)$('bDuo').scrollIntoView({block:'nearest'})};
 $('bDuo').onclick=()=>{if(LINK)return hangUp();linkUp(newId(12),{});if(!RELAY)try{window.open(lineTo(),'_blank','popup,width='+innerWidth+',height='+innerHeight)}catch(e){}duoShow();$('duoT').scrollIntoView({block:'end'})};
 addEventListener('pagehide',()=>{if(LINK)LINK.say({k:'bye'})});addEventListener('pageshow',e=>{if(e.persisted&&LINK&&!guest())idle()});
 // a phone stops everything in a page that is put away. The battle waits for the one who runs it
 document.addEventListener('visibilitychange',()=>{if(RELAY&&document.hidden&&LINK&&!guest()&&LINK.peer)LINK.say({k:'idle',why:'away'})});
 // opened by a link from a friend. A second window on one computer says nothing aloud until it is asked to, or one computer would say everything twice
-function callIn(){const m=/^#join=(\w+)/.exec(location.hash);const can=RELAY||window.BroadcastChannel;if(!m||!can){if(!can)$('bDuo').classList.add('hide');return duoShow()}linkUp(m[1],{guest:true});if(!RELAY){sound=false;soundLabel()}duoShow()}
+function callIn(){const m=/^#join=(\w+)/.exec(location.hash);const can=RELAY||window.BroadcastChannel;if(!can)$('bCoop').classList.add('hide');if(!m||!can)return duoShow();linkUp(m[1],{guest:true});if(!RELAY){sound=false;soundLabel()}duoShow()}
 // ---------- game flow ----------
 const drop3=m=>{scene.remove(m);const b=m.userData.berm;if(b){scene.remove(b);b.geometry.dispose();b.material.dispose()}};
 const dropSmoke=gr=>{scene.remove(gr);for(const m of gr.children)m.material.dispose()};
