@@ -24,6 +24,9 @@ export class Room extends DurableObject{
 const FILES='geo.js sim.js link.js ui.js'.split(' '),text=(t,status)=>new Response(t,{status,headers:{'Content-Type':'text/plain;charset=utf-8'}});
 const find=(b,t,from=0)=>{const q=new TextEncoder().encode(t);for(let i=b.indexOf(q[0],from);i>=0;i=b.indexOf(q[0],i+1))if(q.every((c,k)=>b[i+k]===c))return i;return-1};
 
+// swap one marker in a file for something else, without reading the whole file as text
+const put=(b,mark,l)=>{const i=find(b,mark),n=mark.length;if(i<0)return b;const out=new Uint8Array(b.length-n+l.length);out.set(b.subarray(0,i));out.set(l,i);out.set(b.subarray(i+n),i+l.length);return out};
+
 export default{async fetch(req,env){const url=new URL(req.url),p=url.pathname;
  const src=f=>fetch(`${env.SOURCE}/${env.COMMIT}/${f}`,{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':31536000,'300-599':0}}});
  const room=/^\/room\/([a-z0-9]{8,32})$/.exec(p);
@@ -38,14 +41,14 @@ export default{async fetch(req,env){const url=new URL(req.url),p=url.pathname;
    .replace('<title>',()=>'<meta name="robots" content="noindex"><meta name="relay" content="/"><title>')
    .replace('/*SIM*/',()=>FILES.slice(0,3).map(tag).join('')).replace('/*UI*/',()=>tag('ui.js'));
   return new Response(html,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-cache','X-Robots-Tag':'noindex'}})}
- // the same cuts as in build.mjs: sim.js ends where its list of exports begins, and the coastlines go into ui.js
+ // the same cuts as in build.mjs: sim.js ends where its list of exports begins, and the coastlines and version go into ui.js
  const file=/^\/p\/([0-9a-f]{40})\/([a-z]+\.js)$/.exec(p),send=(body,type)=>new Response(body,{headers:{'Content-Type':type,'Cache-Control':'public,max-age=31536000,immutable','X-Robots-Tag':'noindex'}});
  if(file&&file[1]===env.COMMIT&&FILES.includes(file[2])){const f=file[2],js='application/javascript;charset=utf-8',[r,land]=await Promise.all([src('src/'+f),f==='ui.js'?src('src/land.b64'):null]);
   if(!r.ok||land&&!land.ok)return text('Not to be had just now',502);
   if(f==='geo.js'||f==='link.js')return send(r.body,js);
   const b=new Uint8Array(await r.arrayBuffer());
   if(f==='sim.js')return send(b.subarray(0,find(b,'const API=',Math.max(0,b.length-16384))),js);
-  const i=find(b,'@LAND@'),l=new Uint8Array(await land.arrayBuffer()),out=new Uint8Array(b.length-6+l.length);out.set(b.subarray(0,i));out.set(l,i);out.set(b.subarray(i+6),i+l.length);return send(out,js)}
+  return send(put(put(b,'@LAND@',new Uint8Array(await land.arrayBuffer())),'@VERSION@',new TextEncoder().encode(env.COMMIT.slice(0,7))),js)}
  const v=/^\/voices\/([a-z]+)\.(json|mp3)$/.exec(p);
  if(v){const r=await src('voices/'+v[1]+'.'+v[2]);return r.ok?send(r.body,v[2]==='mp3'?'audio/mpeg':'application/json'):text('No such voice',404)}
  return text('Nothing here',404)}};
