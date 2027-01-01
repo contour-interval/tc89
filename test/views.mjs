@@ -24,7 +24,9 @@ await Promise.all([{width:390,height:844},{width:844,height:390}].map(async size
    for(const e of g.en){if(e.dead||e===g.gs.e||!e.x)continue;v.set(e.x,__t.H(e.x,e.z)+1.5,e.z);const m=F/v.distanceTo(c.position);v.project(c);const x=(v.x+1)/2*W,y=(1-v.y)/2*H;if(v.z>=1||x<20||x>W-20||y<H*.12||y>H*.66||e.duck>0)continue;if(!__t.los(g,e))continue;
     // two that overlap in the sight: either would be a fair answer
     if(g.en.some(o=>{if(o===e||o.dead)return false;v.set(o.x,__t.H(o.x,o.z)+1.5,o.z).project(c);return v.z<1&&Math.hypot((v.x+1)/2*W-x,(1-v.y)/2*H-y)<8*m+30}))continue;
-    const s=n%2?1:-1,tx=x+s*2.4*m*((n%5)/5),ty=y+4,id=1;n++;const ev=(t,x,y)=>hud.dispatchEvent(new PointerEvent(t,{pointerId:id,isPrimary:true,clientX:x,clientY:y,bubbles:true}));ev('pointerdown',tx,ty);for(let k=0;k<4;k++)ev('pointermove',tx+(k%2?2:-1),ty+(k%2?-1:2));ev('pointerup',tx,ty);
+    const s=n%2?1:-1,tx=x+s*2.4*m*((n%5)/5),ty=y+4,id=1;
+    // an arrow at the edge of the screen, pointing at some other enemy, takes a tap that lands on it
+    if((__t.U.thr||[]).some(q=>Math.hypot(q.x-tx,q.y-ty)<40))continue;n++;const ev=(t,x,y)=>hud.dispatchEvent(new PointerEvent(t,{pointerId:id,isPrimary:true,clientX:x,clientY:y,bubbles:true}));ev('pointerdown',tx,ty);for(let k=0;k<4;k++)ev('pointermove',tx+(k%2?2:-1),ty+(k%2?-1:2));ev('pointerup',tx,ty);
     if(g.gs.e===e||g.gs.e&&Math.hypot(g.gs.e.x-e.x,g.gs.e.z-e.z)<25)hit++;else miss.push([e.type,Math.round(tx),Math.round(ty),g.gs.e?g.gs.e.type+' at '+Math.round(Math.hypot(g.gs.e.x-e.x,g.gs.e.z-e.z))+'m instead':'none']);break}}}
   return{n,hit,miss}}).catch(e=>({err:e.message}));
  console.log(name,'taps',JSON.stringify(taps));check(taps.n>=8&&taps.hit/taps.n>=.9,name+' a tap in the gun sight takes the vehicle: '+taps.hit+' of '+taps.n);
