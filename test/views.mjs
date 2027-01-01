@@ -29,12 +29,13 @@ await Promise.all([{width:390,height:844},{width:844,height:390}].map(async size
   return{n,hit,miss}}).catch(e=>({err:e.message}));
  console.log(name,'taps',JSON.stringify(taps));check(taps.n>=8&&taps.hit/taps.n>=.9,name+' a tap in the gun sight takes the vehicle: '+taps.hit+' of '+taps.n);
  // ---- watching: outside, following the computer, and looking for yourself
- await begin('#bWatch',1);
- const watch=await p.evaluate(()=>{const o={},U=__t.U,G=__t.G,on=()=>[...document.querySelectorAll('#eyesr .on')].map(b=>b.dataset.k).join(),hud=document.getElementById('hud');run(20);o.start=[on(),U.fly];press('#eyesr [data-k=crew]');o.follow=on();o.same=0;o.n=0;const seen=new Set();
+ // some battles are over before the checks are done, so fight until one lasts
+ let watch;for(let t=0;t<6&&(!watch||watch.over);t++){await begin('#bWatch',1);
+ watch=await p.evaluate(()=>{const o={},U=__t.U,G=__t.G,on=()=>[...document.querySelectorAll('#eyesr .on')].map(b=>b.dataset.k).join(),hud=document.getElementById('hud');run(20);o.start=[on(),U.fly];press('#eyesr [data-k=crew]');o.follow=on();o.same=0;o.n=0;const seen=new Set();
   for(let i=0;i<500&&(i<120||seen.size<2)&&!G.over;i++){run(.5);if(U.crewN)continue;o.n++;const now=U.view==='gun'?'gun':U.look;seen.add(now);if(now===U.crew)o.same++}o.seen=[...seen];
   const yaw=G.yaw,ev=(t,x,y)=>hud.dispatchEvent(new PointerEvent(t,{pointerId:1,isPrimary:true,clientX:x,clientY:y,bubbles:true}));ev('pointerdown',200,200);for(let k=1;k<9;k++)ev('pointermove',200+k*8,200);ev('pointerup',264,200);o.turned=Math.abs(G.yaw-yaw);o.free=U.wv;const mine=U.cyaw,h0=G.hatch;run(3);o.stays=Math.abs(U.cyaw-mine);o.hatch=U.hs===+G.hatch;
   const other=['shut','half','up'].find((k,i)=>i!==U.hs);press('#eyesr [data-k='+other+']');o.locked=G.hatch===U.hs&&U.wv==='free';const e=G.gs.e,c=G.cleared,m=G.move;press('#bFire');press('#bDown');press('#bL');press('#bPop');o.hands=G.gs.e===e&&G.cleared===c&&G.move===m;press('#eyesr [data-k=crew]');o.again=U.wv;
-  const a=aim();o.over=!!G.over;press('#bDes');o.took=!__t.BOT;const q=aim();o.keep=Math.hypot(a[0]-q[0],a[1]-q[1]);return o});
+  const a=aim();o.over=!!G.over;press('#bDes');o.took=!__t.BOT;const q=aim();o.keep=Math.hypot(a[0]-q[0],a[1]-q[1]);return o});}
  console.log(name,'watch',JSON.stringify(watch));
  check(watch.start[0]==='out'&&watch.start[1],name+' watching starts outside');check(watch.n>30&&watch.same===watch.n&&watch.seen.length>=2,name+' Follow shows the glass the computer uses');
  check(watch.free==='free'&&watch.stays<.001&&watch.hatch,name+' a drag gives a free look, hatch as the computer has it');check(watch.turned===0&&watch.locked&&watch.hands,name+' a watcher cannot touch the tank');check(watch.again==='crew'&&watch.took&&watch.keep<.7,name+' Follow again, then take over with the same view');
