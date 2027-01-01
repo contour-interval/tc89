@@ -10,7 +10,7 @@
 #top{position:fixed;left:0;right:138px;top:0;padding:calc(env(safe-area-inset-top) + 6px) 8px 0;font-size:11.5px;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
 #msg{margin-top:4px;color:#ffe27a;white-space:pre-line}#msg:not(:empty),#stat:not(:empty){background:rgba(8,12,8,.5);padding:3px 7px;border-radius:6px;width:fit-content}
 #side{position:fixed;right:5px;top:calc(env(safe-area-inset-top) + 5px);width:128px;display:flex;flex-direction:column;gap:4px}
-#bMenu,#bCen{flex:none;padding:5px 3px;font-size:11.5px}#bCen{padding:9px 3px}#bCen.on{background:#17334b;border-color:#5fa8dc}#tiltT{opacity:.8;margin:6px 0 0}
+#bMenu,#bCen,#bView{flex:none;padding:5px 3px;font-size:11.5px}#bCen,#bView{padding:9px 3px}#bCen.on{background:#17334b;border-color:#5fa8dc}#tiltT{opacity:.8;margin:6px 0 0}
 #side canvas{width:128px;border:1px solid #56684f;border-radius:8px;background:#0b100bd8}
 #ctl{position:fixed;left:0;right:0;bottom:0;padding:4px 6px calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(#0000,#000d 20%)}
 .r{display:flex;gap:5px;margin-top:5px}
@@ -62,7 +62,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
 #regs button{font-size:12.5px}#regs button{white-space:nowrap}</style></head><body>
 <canvas id="gl"></canvas><div id="grain"></div><div id="vig"></div><canvas id="hud"></canvas>
 <div id="top"><div id="stat"></div><div id="msg"></div></div>
-<div id="side"><canvas id="mini" width="220" height="144"></canvas><button id="bMenu">☰ Menu</button><button id="bCen" class="hide">◎ Re-center</button></div>
+<div id="side"><canvas id="mini" width="220" height="144"></canvas><button id="bMenu">☰ Menu</button><button id="bView" class="hide" aria-label="Switch between the computer's view and your own"></button><button id="bCen" class="hide">◎ Re-center</button></div>
 <div id="ctl">
 <div id="les" class="hide"><div id="lesT"></div><button id="bSkip">Skip</button></div>
 <div class="r" id="rBail"><button id="bBail">BAIL OUT — save the crew</button></div>
@@ -109,7 +109,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px
 <h2>Win</h2>
 <ul><li><b>Defending,</b> hold until they turn back. You have three ridges, and falling back is part of the plan.</li><li><b>Attacking,</b> clear the ridges in front of you and hold on to them.</li><li>Guns, jets and helicopters come by themselves, but only against what somebody can see. Keep the enemy in sight for them.</li></ul>
 <h2>Easy, Hard and Watch</h2>
-<ul><li><b>Easy</b> marks the enemies.</li><li><b>Hard</b> marks nothing. Look round, and tap a vehicle when you find it. There are more of them, and they go round your side.</li><li><b>Watch</b> lets the computer fight. Amber buttons show what it is doing, and blue ones are yours. <b>Follow</b> shows what it sees, and <b>TAKE OVER</b> gives you the tank.</li><li>✓ is a win on Easy and ★ a win on Hard.</li></ul>
+<ul><li><b>Easy</b> marks the enemies.</li><li><b>Hard</b> marks nothing. Look round, and tap a vehicle when you find it. There are more of them, and they go round your side.</li><li><b>Watch</b> lets the computer fight. Amber buttons show what it is doing, and blue ones are yours. <b>View: AI</b> shows what it sees, <b>View: mine</b> is yours to drag or tilt, and <b>TAKE OVER</b> gives you the tank.</li><li>✓ is a win on Easy and ★ a win on Hard.</li></ul>
 <button id="bHowX">Close</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
