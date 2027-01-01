@@ -10,9 +10,9 @@ const b=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined,arg
 const setup=([seed,sides])=>{const $=i=>document.getElementById(i),T=__t;let s=seed*7919%2147483647;const R=()=>(s=s*48271%2147483647)/2147483647,pick=a=>a[R()*a.length|0];
  // the page's own clock is stopped, so that a walk with the same seed takes the same way
  window.requestAnimationFrame=()=>0;const late=[];window.setTimeout=(f,t)=>{late.push([f,t||0]);return late.length};window.open=()=>null;
- const shut=i=>$(i).classList.contains('hide'),lay=()=>!shut('how')?'how':!shut('menu')?'menu':T.U.study?'study':!shut('mapov')?'map':'battle';
+ const shut=i=>$(i).classList.contains('hide'),lay=()=>!shut('ask')?'ask':!shut('how')?'how':!shut('menu')?'menu':T.U.study?'study':!shut('mapov')?'map':'battle';
  const seen=e=>{const r=e.getBoundingClientRect();if(!r.width||e.disabled)return false;const c=getComputedStyle(e);if(c.visibility==='hidden'||c.pointerEvents==='none')return false;e.scrollIntoView({block:'nearest'});const q=e.getBoundingClientRect(),o=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return!!o&&(o===e||e.contains(o))};
- const root={how:'#how',menu:'#menu',study:'body',map:'#mapov',battle:'body'};
+ const root={ask:'#ask',how:'#how',menu:'#menu',study:'body',map:'#mapov',battle:'body'};
  const name=e=>e.id||e.dataset.k||e.dataset.i||e.key||e.textContent.slice(0,12);
  const things=()=>[...document.querySelectorAll(root[lay()]+' button,'+root[lay()]+' summary'+(lay()==='battle'?',#mini':''))].filter(seen);
  const press=e=>{const r=e.getBoundingClientRect(),o={pointerId:3,isPrimary:true,pointerType:'touch',clientX:r.left+r.width/2,clientY:r.top+r.height/2,bubbles:true,cancelable:true};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o));e.click()};
@@ -22,9 +22,9 @@ const setup=([seed,sides])=>{const $=i=>document.getElementById(i),T=__t;let s=s
  const check=()=>{const G=T.G,l=lay(),live=!!G&&!G.over&&!T.U.study,out=[],can=things();if(!can.length)out.push('nothing can be pressed');
   if(l==='menu'){if(live===shut('bRes'))out.push(live?'a battle is waiting but there is no Resume':'Resume with nothing to go back to');for(const i of['bPlay','bWatch','bHow','bSnd'])if(!can.includes($(i)))out.push(i+' cannot be pressed in the menu')}
   if(l==='battle'){if(!live)out.push('a finished battle is still on the screen');if(!can.includes($('bMenu')))out.push('no Menu button')}
-  if(l==='map'&&!can.includes($('bClose')))out.push('the map cannot be closed');if(l==='how'&&!can.includes($('bHowX')))out.push('How to play cannot be closed');return out};
+  if(l==='ask'&&!(can.includes($('askTilt'))&&can.includes($('askDrag'))))out.push('the question about tilting cannot be answered');if(l==='map'&&!can.includes($('bClose')))out.push('the map cannot be closed');if(l==='how'&&!can.includes($('bHowX')))out.push('How to play cannot be closed');return out};
  // the way back to the menu from anywhere, and then back into the battle
- const home=()=>{const G=T.G,was=!!G&&!G.over&&!T.U.study;for(let i=0;i<4&&lay()!=='menu';i++){const l=lay();if(l==='study')press($('walk').lastChild);else press($({how:'bHowX',map:'bClose',battle:'bMenu'}[l]));run(1)}if(lay()!=='menu')return['no way back to the menu'];const o=check();if(was&&T.G===G&&!G.over){press($('bRes'));run(1);if(lay()!=='battle'&&!G.over)o.push('Resume does not resume')}return o};
+ const home=()=>{const G=T.G,was=!!G&&!G.over&&!T.U.study;for(let i=0;i<4&&lay()!=='menu';i++){const l=lay();if(l==='study')press($('walk').lastChild);else press($({ask:'askDrag',how:'bHowX',map:'bClose',battle:'bMenu'}[l]));run(1)}if(lay()!=='menu')return['no way back to the menu'];const o=check();if(was&&T.G===G&&!G.over){press($('bRes'));run(1);if(lay()!=='battle'&&!G.over)o.push('Resume does not resume')}return o};
  const hurt={track:G=>{G.mob=false;G.move=null},gun:G=>{G.gun=false},tc:G=>{G.hurt.tc=true},gunner:G=>{G.hurt.gunner=true},loader:G=>{G.hurt.loader=true},dead:G=>{G.over=null;for(const e of G.en)e.dead=true},alone:G=>{for(const w of G.plt)w.dead=true}};
  window.walk={state,check,home,go(){const l=lay(),G=T.G,q=R();let did;
   if(l==='map'&&q<.35){const r=$('big').getBoundingClientRect(),x=r.left+R()*r.width,y=r.top+R()*r.height;tap(x,y,x,y,'big');did='tap the map'}

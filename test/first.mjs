@@ -3,7 +3,8 @@ import {chromium} from 'playwright';import {readFileSync} from 'node:fs';import 
 const req=createRequire(import.meta.url),three=readFileSync(req.resolve('three/build/three.min.js'),'utf8'),url=new URL('../dist/index.html',import.meta.url).href,shots=process.env.SHOTS;
 const b=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']}),bad=[];
 const check=(ok,t)=>{console.log(ok?'ok  ':'FAIL',t);if(!ok)bad.push(t)};
-const play=async([width,height,side])=>{const p=await b.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:shots?2:1}),name=side+' '+width+'x'+height;p.on('pageerror',e=>bad.push(name+' '+e.message));await p.route('**/three.min.js',r=>r.fulfill({body:three,contentType:'application/javascript'}));await p.goto(url);await p.waitForTimeout(1000);
+const play=async([width,height,side])=>{const p=await b.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:shots?2:1}),name=side+' '+width+'x'+height;await p.addInitScript(()=>{try{localStorage.setItem('tc89-tilt','off')}catch(e){}}); // the question at the first battle is test/tilt.mjs's business
+ p.on('pageerror',e=>bad.push(name+' '+e.message));await p.route('**/three.min.js',r=>r.fulfill({body:three,contentType:'application/javascript'}));await p.goto(url);await p.waitForTimeout(1000);
  // the page's own frames are stopped and drawn from here, so that a slow machine sees the same battle as a quick one
  await p.evaluate(()=>{window.requestAnimationFrame=()=>0});const draw=ms=>p.evaluate(n=>{for(let i=0;i<n;i++)__t.tick(.05);__t.U.uiNow=true;__t.render()},ms/50);
  const shot=async n=>{if(shots){await p.waitForTimeout(500);await p.screenshot({path:shots+'/'+name.replace(' ','-')+'-'+n+'.png'})}};

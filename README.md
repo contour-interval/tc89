@@ -13,9 +13,9 @@ You command one tank in a 1989 that went differently. Twenty fronts, two sides o
 
 `npm run build` writes `dist/index.html`. That one file is the game, apart from three.js, which it loads from cdnjs.
 
-## Tilt to look, an experiment
+## Tilt to look
 
-On a phone the menu has a switch, off to begin with, that lets you turn the phone to look round. The code is in one block in `src/ui.js`; search for `TILT`. Motion needs https, and an iPhone asks for permission each time.
+On a phone the first battle asks whether to turn the phone to look round or to drag, and the menu has a switch to change it. Dragging always works. The code is in one block in `src/ui.js`; search for `TILT`. Motion needs https, and an iPhone asks for permission each time.
 
 ## Where things are
 
