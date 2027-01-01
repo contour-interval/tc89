@@ -22,9 +22,10 @@ const jobs={
   // the picture in the second window glides
   const glide=await f.evaluate(async()=>{const xs=[];for(let i=0;i<40;i++){xs.push(__t.G.x+__t.G.z);await new Promise(r=>requestAnimationFrame(r))}return xs.filter((x,i)=>i&&x!==xs[i-1]).length});check(glide>8,'it moves smoothly there ('+glide+' of 40 frames)');
   await run(h,45,[]);await nap(400);
-  // taps on a vehicle, in both windows at once
-  const lay=p=>p.evaluate(async()=>{const G=__t.G;for(let i=0;i<150;i++){const e=G.en.find(e=>!e.dead&&!e.fk&&__t.los(G,e));if(e&&!G.gs.e){__t.point(e)}if(G.gs.e)return{id:G.gs.e.id,type:G.gs.e.type};await new Promise(r=>setTimeout(r,60))}return null});
-  const[hl,gl]=[await lay(h),await lay(f)];await nap(250);const gs=await h.evaluate(()=>__t.G.seats[1].gs.e&&__t.G.seats[1].gs.e.id);check(gl&&gs!=null,'the guest lays his own gun: '+JSON.stringify(gl)+' and the host '+JSON.stringify(hl));await h.evaluate(()=>{__t.U.fy=-1.2;__t.U.fd=34;__t.U.fp=.3});await f.evaluate(()=>{__t.U.fy=1.2;__t.U.fd=34;__t.U.fp=.3});await nap(300);await shot(h,'fight-host');await shot(f,'fight-guest');
+  // taps on a vehicle, in both windows at once. The guest comes up out of cover first, and the battle goes on until each of them can see somebody
+  await press(f,'#bDown');
+  const lay=p=>p.evaluate(async()=>{const G=__t.G;for(let i=0;i<20;i++){const e=G.en.find(e=>!e.dead&&!e.fk&&__t.los(G,e));if(e&&!G.gs.e)__t.point(e);if(G.gs.e)return{id:G.gs.e.id,type:G.gs.e.type};await new Promise(r=>setTimeout(r,60))}return null});
+  let hl=null,gl=null;for(let i=0;i<40&&!(hl&&gl);i++){if(i)await run(h,5,[]);[hl,gl]=[await lay(h),await lay(f)]}await nap(250);const gs=await h.evaluate(()=>__t.G.seats[1].gs.e&&__t.G.seats[1].gs.e.id);check(gl&&gs!=null,'the guest lays his own gun: '+JSON.stringify(gl)+' and the host '+JSON.stringify(hl));await h.evaluate(()=>{__t.U.fy=-1.2;__t.U.fd=34;__t.U.fp=.3});await f.evaluate(()=>{__t.U.fy=1.2;__t.U.fd=34;__t.U.fp=.3});await nap(300);await shot(h,'fight-host');await shot(f,'fight-guest');
   // pause
   await press(h,'#bMenu');await nap(700);check(await f.evaluate(()=>__t.LINK.why==='pause'),'the guest is told about a pause');await shot(f,'paused-guest');await h.click('#bRes');await nap(500);check(await f.evaluate(()=>!__t.LINK.why),'and that it is over');
   await press(f,'#bMenu');const t0=await h.evaluate(()=>__t.G.time);await nap(700);check(await h.evaluate(t=>__t.G.time>t,t0),'the menu of the guest stops nobody');await f.click('#bRes');
