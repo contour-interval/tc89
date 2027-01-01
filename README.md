@@ -33,7 +33,6 @@ On a phone the first battle asks whether to turn the phone to look round or to d
 | `tools/pictures/` | pictures of vehicles, line-ups, battles and menus, written to `out/`. Needs Python, `pip install playwright pillow` |
 | `tools/maps/` | how the ground was made, with its own README |
 | `tools/voices/` | how the crew voices were made, with its own README |
-| `tools/older/` | one-off studies that led somewhere, kept for reference |
 
 ## Tuning and studies
 
@@ -48,6 +47,7 @@ Each of these builds the game and lets the computer fight. Sides are two-letter 
 | `npm run strikes -- us,bg 20` | What do jets and helicopters achieve? |
 | `npm run flanking -- de,su 16` | Is it worth going round, with half the platoon or alone? |
 | `npm run doctrine -- us,su 16` | Do the two enemy styles behave as they should? |
+| `npm run same` | Did my change alter how any battle plays? Save the old build first; see `tools/same.mjs` |
 | `npm run audit -- all` | What can each line of firing points see, on paper? |
 | `npm run fields -- us,de 16` | And in battle? |
 | `npm run lines -- us --line=2 --try=12` | Where should a line be? `--write` puts it into `src/geo.js` |

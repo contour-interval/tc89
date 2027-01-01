@@ -53,8 +53,6 @@ All of this is in `src/sim.js`.
 
 Some entries are changed further down by `Object.assign(NATIONS...`. If an edit does nothing, look for a later line for the same side.
 
-`turretPen`, `hullPen` and `pk` are left over from an older version. Changing them made no difference in test battles. Use the tables below.
-
 **How well it shoots: `SHOOT`.** The chance of a first-round hit at 1500 m, standing still and then moving. `us:[.94,.8]`.
 
 **What it goes through, and what goes through it: `GUN` and `ARM`.** `GUN` holds two rounds for each side, a letter for the type and millimetres of steel. `ARM` holds turret front and hull front against darts, the same two against shaped charges, turret side, hull side, and how often a hit that goes through ends the fight. The comments above the tables explain the letters.

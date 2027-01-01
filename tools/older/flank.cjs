@@ -1,8 +1,0 @@
-// one tank, already in place, against the defenders of the first ridge: from the front or the flank, at several ranges. No wingmen.
-const S=require('../../dist/sim.cjs');const N=+process.argv[2]||60;
-for(const n of['su','sy','dd','bm']){const out=[];for(const[lab,ang]of[['front',0],['flank',1.35],['rear',2.6]])for(const d of S.NATIONS[n].tank&&n==='bm'?[90,200]:[200,500,1000]){let k=0,dead=0,ko=0,t1=0,c=0,first=0;for(let s=0;s<N*3&&c<N;s++){const G=S.newGame(2,s*31+7,n);for(let i=0;i<30;i++)S.step(G,.1);G.plt=[];G.cars=[{dead:true,car:true}];G.prep=0;G.inf=[];G.footN=99;G.heliN=99;G.jetN=99;G.hold=null;G.arty=[];
- const D=G.en.filter(e=>e.def&&!e.dead&&!e.fk&&!e.relic&&!e.gal);if(!D.length)continue;const e=D[s%D.length],face=0,a=face+(s%2?1:-1)*ang;let x=e.x+Math.sin(a)*d,z=e.z+Math.cos(a)*d;const p={x,z,y:S.H(x,z)+2.8};if(x<-900||x>3000||z>2300||S.steepAt2(x,z)>.45||S.CT&&(S.solidAt(x,z)||!S.canStand(x,z))||!S.los(G,p,S.topOf(e)))continue;
- G.x=x;G.z=z;G.move=null;G.cv=null;G.h=G.hWant=2;G.yaw=Math.atan2(-(e.x-x),-(e.z-z));for(const o of G.en){o.acq=0;o.fix=null;o.lay=0}c++;S.designate(G,e);const h0=G.kills,t0=G.time;let hit=0;
- while(G.time-t0<18&&!G.over){G.h=G.hWant=2;G.move=null;S.step(G,.1);G.events.length=0;if(!G.gs.e){const v=G.en.filter(o=>!o.dead&&!o.fk&&S.known(G,o)&&S.los(G,S.eye(G),S.topOf(o))).sort((a,b)=>S.range(G,a)-S.range(G,b))[0];if(v)S.designate(G,v)}else if(G.gs.phase==='ready'&&G.load<=0)S.order(G);if(!G.gun||!G.mob)hit=1;if(G.kills>h0&&!first)first=1}
- k+=G.kills-h0;if(G.over&&!G.over.win)dead++;else if(hit)ko++;first=0}
- out.push(lab+' '+d+'m: n'+c+' kills '+(k/c).toFixed(2)+' lost '+Math.round(100*(dead+ko)/c)+'%')}console.log(n+'\n  '+out.join('\n  '))}

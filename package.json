@@ -24,7 +24,8 @@
     "flanking": "node build.mjs && node tools/flanking.mjs",
     "doctrine": "node build.mjs && node tools/doctrine.mjs",
     "strikes": "node build.mjs && node tools/strikes.mjs",
-    "gun": "node build.mjs && node tools/gun.mjs"
+    "gun": "node build.mjs && node tools/gun.mjs",
+    "same": "node build.mjs && node tools/same.mjs"
   },
   "devDependencies": {
     "playwright": "^1.48.0",
