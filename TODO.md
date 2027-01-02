@@ -12,3 +12,7 @@ Change the existing Kassel map so it carries both. Kassel is on the Fulda river.
 ## Korea: breaching the DMZ
 
 Fire a mine-clearing line charge to open a lane, and meet the enemy coming the other way. North Korean long-range guns have Seoul burning on the skyline.
+
+## Bullet time on hits
+
+War Thunder style: slow time down when we hit an enemy, and when an enemy hits us.
